@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="律动打卡">
     <meta name="theme-color" content="#000000">
-    <title>律动打卡 - 极简健身记录</title>
+    <title>律动打卡 - 健身与饮食热量管理</title>
     <style>
         /* ==================== 设计系统与主题变量 ==================== */
         :root {
@@ -17,36 +17,37 @@
             --radius-pill: 999px;
             --safe-top: env(safe-area-inset-top, 0px);
             --safe-bottom: env(safe-area-inset-bottom, 0px);
-            --tab-height: 64px;
-            --transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --tab-height: 62px;
+            --transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
 
-        /* 默认深色模式 (Apple Fitness 风格) */
+        /* 深色模式 (Apple Fitness 风格) */
         [data-theme="dark"] {
             --bg-body: #000000;
             --bg-desktop: #0B0B0D;
             --bg-card: #1C1C1E;
             --bg-card-elevated: #2C2C2E;
             --bg-input: #2C2C2E;
-            --bg-glass: rgba(28, 28, 30, 0.78);
+            --bg-glass: rgba(28, 28, 30, 0.82);
             --border-subtle: rgba(255, 255, 255, 0.08);
             --text-primary: #FFFFFF;
             --text-secondary: #8E8E93;
             --text-tertiary: #636366;
-            --accent-green: #A8FF00;
-            --accent-green-dim: rgba(168, 255, 0, 0.16);
+            --accent-green: #A4FF00;
+            --accent-green-dim: rgba(164, 255, 0, 0.16);
             --accent-green-text: #000000;
-            --accent-red: #FF375F;
-            --accent-red-dim: rgba(255, 55, 95, 0.16);
-            --accent-cyan: #32D7FF;
-            --accent-cyan-dim: rgba(50, 215, 255, 0.16);
-            --accent-orange: #FF9F0A;
+            --accent-red: #FA114F;
+            --accent-red-dim: rgba(250, 17, 79, 0.16);
+            --accent-blue: #00D4FF;
+            --accent-blue-dim: rgba(0, 212, 255, 0.16);
+            --accent-orange: #FF9500;
+            --accent-orange-dim: rgba(255, 149, 0, 0.16);
             --ring-track: #2C2C2E;
             --heat-0: #2C2C2E;
-            --heat-1: rgba(168, 255, 0, 0.28);
-            --heat-2: rgba(168, 255, 0, 0.52);
-            --heat-3: rgba(168, 255, 0, 0.78);
-            --heat-4: #A8FF00;
+            --heat-1: rgba(164, 255, 0, 0.28);
+            --heat-2: rgba(164, 255, 0, 0.52);
+            --heat-3: rgba(164, 255, 0, 0.78);
+            --heat-4: #A4FF00;
             --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
         }
 
@@ -57,7 +58,7 @@
             --bg-card: #FFFFFF;
             --bg-card-elevated: #F2F2F7;
             --bg-input: #F2F2F7;
-            --bg-glass: rgba(255, 255, 255, 0.82);
+            --bg-glass: rgba(255, 255, 255, 0.86);
             --border-subtle: rgba(0, 0, 0, 0.06);
             --text-primary: #1C1C1E;
             --text-secondary: #6C6C70;
@@ -65,11 +66,12 @@
             --accent-green: #28CD41;
             --accent-green-dim: rgba(40, 205, 65, 0.14);
             --accent-green-text: #FFFFFF;
-            --accent-red: #FF2D55;
-            --accent-red-dim: rgba(255, 45, 85, 0.12);
-            --accent-cyan: #007AFF;
-            --accent-cyan-dim: rgba(0, 122, 255, 0.12);
+            --accent-red: #FA114F;
+            --accent-red-dim: rgba(250, 17, 79, 0.12);
+            --accent-blue: #007AFF;
+            --accent-blue-dim: rgba(0, 122, 255, 0.12);
             --accent-orange: #FF9500;
+            --accent-orange-dim: rgba(255, 149, 0, 0.14);
             --ring-track: #E5E5EA;
             --heat-0: #E5E5EA;
             --heat-1: rgba(40, 205, 65, 0.30);
@@ -91,6 +93,7 @@
         input, textarea, select {
             user-select: text;
             font-family: var(--font-sans);
+            font-size: 16px; /* 防止 iOS 自动放大 */
         }
 
         html, body {
@@ -102,18 +105,17 @@
             overflow-x: hidden;
         }
 
-        /* 桌面端居中手机视图容器 */
         @media (min-width: 520px) {
             body {
                 background-color: var(--bg-desktop);
                 display: flex;
                 justify-content: center;
                 align-items: center;
-                padding: 20px 0;
+                padding: 16px 0;
             }
             .app-shell {
                 width: 414px;
-                height: min(860px, calc(100vh - 40px));
+                height: min(868px, calc(100vh - 32px));
                 border-radius: 42px;
                 overflow: hidden;
                 box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--border-subtle);
@@ -136,60 +138,53 @@
             flex-direction: column;
         }
 
-        /* 主滚动内容区 */
         .app-content {
             flex: 1;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
-            padding: calc(16px + var(--safe-top)) 16px calc(var(--tab-height) + var(--safe-bottom) + 28px);
+            padding: calc(14px + var(--safe-top)) 16px calc(var(--tab-height) + var(--safe-bottom) + 28px);
             scrollbar-width: none;
         }
-        .app-content::-webkit-scrollbar {
-            display: none;
-        }
+        .app-content::-webkit-scrollbar { display: none; }
 
         .tab-view {
             display: none;
-            animation: fadeIn 0.22s ease-out;
+            animation: fadeIn 0.2s ease-out;
         }
-        .tab-view.active {
-            display: block;
-        }
+        .tab-view.active { display: block; }
 
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* ==================== 顶部标题栏 ==================== */
+        /* ==================== 顶部标题与通用组件 ==================== */
         .page-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-end;
-            margin-bottom: 18px;
-            padding: 4px 4px 0;
+            margin-bottom: 16px;
+            padding: 4px 2px 0;
         }
         .page-subtitle {
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 600;
             color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.3px;
             margin-bottom: 2px;
         }
         .page-title {
-            font-size: 30px;
-            font-weight: 700;
+            font-size: 28px;
+            font-weight: 800;
             letter-spacing: -0.6px;
             line-height: 1.15;
         }
 
-        /* ==================== 卡片与通用组件 ==================== */
         .card {
             background-color: var(--bg-card);
             border-radius: var(--radius-card);
-            padding: 18px;
-            margin-bottom: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
             box-shadow: var(--shadow-card);
             border: 1px solid var(--border-subtle);
             transition: var(--transition);
@@ -199,7 +194,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
         .card-title {
             font-size: 16px;
@@ -210,10 +205,10 @@
         }
 
         .section-label {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
             color: var(--text-secondary);
-            margin: 20px 4px 10px;
+            margin: 18px 4px 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -232,18 +227,22 @@
             gap: 6px;
             transition: transform 0.12s ease, opacity 0.2s ease, background-color 0.2s ease;
         }
-        .btn:active {
-            transform: scale(0.95);
-        }
+        .btn:active { transform: scale(0.95); }
         .btn-primary {
             background-color: var(--accent-green);
             color: var(--accent-green-text);
-            padding: 12px 18px;
+            padding: 12px 16px;
             font-size: 15px;
         }
         .btn-secondary {
             background-color: var(--bg-card-elevated);
             color: var(--text-primary);
+            padding: 10px 14px;
+            font-size: 14px;
+        }
+        .btn-blue {
+            background-color: var(--accent-blue-dim);
+            color: var(--accent-blue);
             padding: 10px 14px;
             font-size: 14px;
         }
@@ -253,44 +252,46 @@
             padding: 10px 14px;
             font-size: 14px;
         }
-        .btn-sm {
-            padding: 6px 12px;
-            font-size: 13px;
-            border-radius: 10px;
-        }
-        .btn-block {
-            width: 100%;
+        .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+        .btn-xs { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+        .btn-block { width: 100%; }
+
+        .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 700;
         }
 
-        /* ==================== Tab 1: 今日概览卡片 ==================== */
+        /* ==================== TAB 1: 今日打卡 ==================== */
         .overview-card {
             display: flex;
             align-items: center;
-            justify-content: space-between;
             gap: 16px;
-            padding: 20px;
+            padding: 18px;
         }
 
-        .ring-wrapper {
+        .dual-ring-wrapper {
             position: relative;
-            width: 112px;
-            height: 112px;
+            width: 118px;
+            height: 118px;
             flex-shrink: 0;
+            cursor: pointer;
         }
         .ring-svg {
-            width: 112px;
-            height: 112px;
+            width: 100%;
+            height: 100%;
             transform: rotate(-90deg);
         }
         .ring-track {
             fill: none;
             stroke: var(--ring-track);
-            stroke-width: 11;
         }
         .ring-progress {
             fill: none;
-            stroke: var(--accent-green);
-            stroke-width: 11;
             stroke-linecap: round;
             transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
         }
@@ -303,12 +304,12 @@
             justify-content: center;
         }
         .ring-percent {
-            font-size: 24px;
+            font-size: 20px;
             font-weight: 800;
             letter-spacing: -0.5px;
         }
         .ring-label {
-            font-size: 11px;
+            font-size: 10px;
             color: var(--text-secondary);
             font-weight: 600;
         }
@@ -317,92 +318,92 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 8px;
         }
-        .stat-pill {
+        .stat-mini {
             background-color: var(--bg-card-elevated);
-            border-radius: 14px;
-            padding: 10px 14px;
+            border-radius: 12px;
+            padding: 8px 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
-        .stat-pill-left {
+        .stat-mini-label {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 13px;
+            gap: 6px;
+            font-size: 12px;
             color: var(--text-secondary);
             font-weight: 600;
         }
-        .stat-pill-val {
-            font-size: 18px;
+        .stat-mini-val {
+            font-size: 15px;
             font-weight: 800;
-            color: var(--text-primary);
         }
 
-        /* ==================== 任务卡片 ==================== */
+        .quick-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        /* 任务卡片 */
         .task-card {
             background-color: var(--bg-card);
             border-radius: var(--radius-card);
-            padding: 16px;
-            margin-bottom: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
             border: 1px solid var(--border-subtle);
             box-shadow: var(--shadow-card);
-            transition: var(--transition);
         }
         .task-card.completed {
             border-color: var(--accent-green-dim);
         }
-
         .task-top {
             display: flex;
             align-items: center;
             gap: 12px;
         }
         .task-icon-box {
-            width: 44px;
-            height: 44px;
-            border-radius: 14px;
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
             background-color: var(--bg-card-elevated);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            color: var(--accent-cyan);
-            transition: var(--transition);
+            color: var(--accent-blue);
         }
         .task-card.completed .task-icon-box {
             background-color: var(--accent-green-dim);
             color: var(--accent-green);
         }
-        .task-info {
-            flex: 1;
-            min-width: 0;
-        }
+        .task-info { flex: 1; min-width: 0; }
         .task-name {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 700;
             margin-bottom: 2px;
             display: flex;
             align-items: center;
             gap: 6px;
+            flex-wrap: wrap;
         }
         .task-meta {
-            font-size: 13px;
+            font-size: 12px;
             color: var(--text-secondary);
             font-weight: 500;
         }
-        .task-badge {
+        .kcal-tag {
             font-size: 10px;
             padding: 2px 6px;
             border-radius: 6px;
-            background-color: var(--accent-cyan-dim);
-            color: var(--accent-cyan);
+            background-color: var(--accent-orange-dim);
+            color: var(--accent-orange);
             font-weight: 700;
         }
 
-        /* 勾选按钮动画 */
         .check-circle {
             width: 32px;
             height: 32px;
@@ -412,7 +413,7 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
             flex-shrink: 0;
             background: transparent;
             color: transparent;
@@ -424,49 +425,37 @@
             transform: scale(1.06);
         }
 
-        /* 计数型控制区 */
         .task-controls {
-            margin-top: 14px;
+            margin-top: 12px;
             padding-top: 12px;
             border-top: 1px solid var(--border-subtle);
         }
         .progress-bar-bg {
             width: 100%;
-            height: 8px;
+            height: 7px;
             background-color: var(--bg-card-elevated);
             border-radius: 99px;
             overflow: hidden;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
         .progress-bar-fill {
             height: 100%;
             background-color: var(--accent-green);
             border-radius: 99px;
-            transition: width 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transition: width 0.35s ease;
         }
-        .counter-actions {
-            display: flex;
-            gap: 8px;
-        }
-        .counter-actions .btn {
-            flex: 1;
-        }
+        .counter-actions { display: flex; gap: 8px; }
+        .counter-actions .btn { flex: 1; }
 
-        /* 组数型圆点 */
-        .sets-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
+        .sets-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .set-dot {
-            width: 38px;
-            height: 38px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             background-color: var(--bg-card-elevated);
-            border: 2px solid transparent;
+            border: none;
             color: var(--text-secondary);
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
             display: flex;
             align-items: center;
@@ -477,22 +466,10 @@
         .set-dot.lit {
             background-color: var(--accent-green);
             color: var(--accent-green-text);
-            transform: scale(1.08);
+            transform: scale(1.06);
         }
 
-        /* 今日轻量记录区 */
-        .log-grid {
-            display: grid;
-            grid-template-columns: 110px 1fr;
-            gap: 10px;
-        }
-        .input-group label {
-            display: block;
-            font-size: 12px;
-            color: var(--text-secondary);
-            font-weight: 600;
-            margin-bottom: 6px;
-        }
+        /* 表单输入框 */
         .field-input {
             width: 100%;
             background-color: var(--bg-input);
@@ -500,21 +477,156 @@
             border-radius: 12px;
             padding: 11px 12px;
             color: var(--text-primary);
-            font-size: 15px;
+            font-size: 16px;
             font-weight: 500;
             outline: none;
             transition: border-color 0.2s;
         }
-        .field-input:focus {
-            border-color: var(--accent-green);
+        .field-input:focus { border-color: var(--accent-green); }
+        .log-grid { display: grid; grid-template-columns: 115px 1fr; gap: 10px; }
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .form-group { margin-bottom: 14px; }
+
+        /* ==================== TAB 2: 饮食与热量管理 ==================== */
+        .cal-hero {
+            text-align: center;
+            padding: 6px 0 12px;
+        }
+        .cal-hero-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .cal-hero-num {
+            font-size: 40px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+        }
+        .cal-formula {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 14px 0;
+            text-align: center;
+        }
+        .cal-f-box {
+            background-color: var(--bg-card-elevated);
+            border-radius: 12px;
+            padding: 9px 6px;
+        }
+        .cal-f-val { font-size: 16px; font-weight: 800; }
+        .cal-f-lbl { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+        .macros-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .macro-item-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .macro-bar-bg {
+            height: 6px;
+            background-color: var(--bg-card-elevated);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .macro-bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.4s ease;
         }
 
-        /* ==================== Tab 2: 打卡记录 (热力图 + 日历) ==================== */
-        .heatmap-scroll {
+        /* 智能推荐卡片 */
+        .rec-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .rec-item {
+            background-color: var(--bg-card-elevated);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .rec-name { font-size: 14px; font-weight: 700; line-height: 1.3; }
+        .rec-meta { font-size: 11px; color: var(--text-secondary); }
+
+        /* 餐次卡片 */
+        .meal-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .meal-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-top: 1px solid var(--border-subtle);
+            gap: 8px;
+        }
+        .meal-item-name { font-size: 14px; font-weight: 600; }
+        .meal-item-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+        .meal-item-kcal { font-size: 14px; font-weight: 700; color: var(--accent-orange); white-space: nowrap; }
+
+        /* 食物库分类胶囊 */
+        .chip-scroll {
+            display: flex;
+            gap: 8px;
             overflow-x: auto;
-            padding-bottom: 4px;
+            padding-bottom: 6px;
+            margin-bottom: 10px;
             scrollbar-width: none;
         }
+        .chip-scroll::-webkit-scrollbar { display: none; }
+        .chip {
+            padding: 7px 14px;
+            border-radius: var(--radius-pill);
+            background-color: var(--bg-card-elevated);
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            border: none;
+            cursor: pointer;
+        }
+        .chip.active {
+            background-color: var(--accent-green);
+            color: var(--accent-green-text);
+        }
+
+        .food-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border-subtle);
+            cursor: pointer;
+            border-radius: 10px;
+        }
+        .food-row:active { background-color: var(--bg-card-elevated); }
+
+        /* ==================== TAB 3: 打卡记录 ==================== */
+        .heatmap-scroll { overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
         .heatmap-scroll::-webkit-scrollbar { display: none; }
         .heatmap-grid {
             display: grid;
@@ -530,34 +642,12 @@
             border-radius: 4px;
             background-color: var(--heat-0);
             cursor: pointer;
-            transition: transform 0.15s;
         }
-        .heat-cell:active { transform: scale(1.2); }
         .heat-cell.l1 { background-color: var(--heat-1); }
         .heat-cell.l2 { background-color: var(--heat-2); }
         .heat-cell.l3 { background-color: var(--heat-3); }
         .heat-cell.l4 { background-color: var(--heat-4); }
-        .heatmap-legend {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 5px;
-            margin-top: 10px;
-            font-size: 11px;
-            color: var(--text-secondary);
-        }
 
-        /* 月历 */
-        .cal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-        }
-        .cal-month {
-            font-size: 17px;
-            font-weight: 700;
-        }
         .cal-weekdays {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
@@ -567,11 +657,7 @@
             color: var(--text-secondary);
             margin-bottom: 8px;
         }
-        .cal-days {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 6px;
-        }
+        .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
         .cal-day {
             aspect-ratio: 1;
             border-radius: 12px;
@@ -583,106 +669,41 @@
             cursor: pointer;
             font-size: 14px;
             font-weight: 600;
-            position: relative;
-            transition: background-color 0.15s;
         }
-        .cal-day:hover {
-            background-color: var(--bg-card-elevated);
-        }
-        .cal-day.today {
-            background-color: var(--accent-cyan-dim);
-            color: var(--accent-cyan);
-        }
-        .cal-day.selected {
-            box-shadow: inset 0 0 0 2px var(--accent-green);
-        }
-        .cal-day.future {
-            opacity: 0.35;
-            pointer-events: none;
-        }
-        .cal-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background-color: transparent;
-        }
-        .cal-dot.partial { background-color: var(--accent-orange); }
-        .cal-dot.full { background-color: var(--accent-green); }
+        .cal-day.today { background-color: var(--accent-blue-dim); color: var(--accent-blue); }
+        .cal-day.selected { box-shadow: inset 0 0 0 2px var(--accent-green); }
+        .cal-day.future { opacity: 0.35; pointer-events: none; }
+        .cal-dots { display: flex; gap: 3px; height: 5px; }
+        .cal-dot { width: 5px; height: 5px; border-radius: 50%; }
 
-        /* ==================== Tab 3: 数据统计 ==================== */
-        .metrics-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-            margin-bottom: 14px;
-        }
+        /* ==================== TAB 4: 数据统计 ==================== */
+        .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
         .metric-card {
             background-color: var(--bg-card);
             border-radius: var(--radius-card);
-            padding: 16px;
+            padding: 15px;
             border: 1px solid var(--border-subtle);
             box-shadow: var(--shadow-card);
         }
-        .metric-label {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            margin-bottom: 6px;
-        }
-        .metric-value {
-            font-size: 26px;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-        }
-        .metric-unit {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            margin-left: 2px;
-        }
+        .metric-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+        .metric-value { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+        .metric-unit { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-left: 2px; }
+        .chart-empty { text-align: center; padding: 28px 12px; color: var(--text-secondary); font-size: 13px; }
 
-        .chart-container {
-            width: 100%;
-            overflow: hidden;
-        }
-        .chart-empty {
-            text-align: center;
-            padding: 32px 16px;
-            color: var(--text-secondary);
-            font-size: 14px;
-        }
-
-        /* ==================== Tab 4: 设置与管理 ==================== */
+        /* ==================== TAB 5: 设置与管理 ==================== */
         .setting-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 14px 0;
+            padding: 13px 0;
             border-bottom: 1px solid var(--border-subtle);
+            gap: 10px;
         }
-        .setting-row:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-        .setting-row:first-child {
-            padding-top: 0;
-        }
-        .setting-info {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .setting-title {
-            font-size: 15px;
-            font-weight: 600;
-        }
-        .setting-desc {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin-top: 2px;
-        }
+        .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .setting-row:first-child { padding-top: 0; }
+        .setting-title { font-size: 15px; font-weight: 600; }
+        .setting-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
 
-        /* iOS 风格开关 */
         .ios-switch {
             position: relative;
             width: 50px;
@@ -692,10 +713,9 @@
             cursor: pointer;
             transition: background-color 0.25s;
             border: 1px solid var(--border-subtle);
+            flex-shrink: 0;
         }
-        .ios-switch.on {
-            background-color: var(--accent-green);
-        }
+        .ios-switch.on { background-color: var(--accent-green); }
         .ios-switch::after {
             content: "";
             position: absolute;
@@ -708,11 +728,20 @@
             box-shadow: 0 2px 6px rgba(0,0,0,0.25);
             transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .ios-switch.on::after {
-            transform: translateX(20px);
-        }
+        .ios-switch.on::after { transform: translateX(20px); }
 
-        /* ==================== 底部毛玻璃导航栏 ==================== */
+        details summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        details summary::-webkit-details-marker { display: none; }
+
+        /* ==================== 底部 5 标签毛玻璃导航栏 ==================== */
         .tab-bar {
             position: fixed;
             bottom: 0;
@@ -725,33 +754,26 @@
             -webkit-backdrop-filter: blur(22px);
             border-top: 1px solid var(--border-subtle);
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             z-index: 50;
         }
-        @media (min-width: 520px) {
-            .tab-bar {
-                position: absolute;
-            }
-        }
+        @media (min-width: 520px) { .tab-bar { position: absolute; } }
         .tab-item {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 3px;
             color: var(--text-secondary);
             cursor: pointer;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 600;
-            transition: color 0.2s;
             border: none;
             background: transparent;
         }
-        .tab-item.active {
-            color: var(--accent-green);
-        }
+        .tab-item.active { color: var(--accent-green); }
 
-        /* ==================== 弹窗 (Modal) ==================== */
+        /* ==================== 弹窗 (Bottom Sheet / Modal) ==================== */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -762,24 +784,18 @@
             align-items: flex-end;
             justify-content: center;
             z-index: 100;
-            padding: 12px;
+            padding: 10px;
         }
         @media (min-width: 520px) {
-            .modal-backdrop {
-                position: absolute;
-                align-items: center;
-            }
+            .modal-backdrop { position: absolute; align-items: center; }
         }
-        .modal-backdrop.open {
-            display: flex;
-            animation: fadeIn 0.2s ease;
-        }
+        .modal-backdrop.open { display: flex; animation: fadeIn 0.18s ease; }
         .modal-sheet {
             width: 100%;
             max-width: 400px;
             background-color: var(--bg-card);
             border-radius: 26px;
-            padding: 22px;
+            padding: 20px;
             border: 1px solid var(--border-subtle);
             box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
             max-height: 86vh;
@@ -790,15 +806,12 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
-        .modal-title {
-            font-size: 19px;
-            font-weight: 700;
-        }
+        .modal-title { font-size: 18px; font-weight: 800; }
         .icon-btn {
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             background-color: var(--bg-card-elevated);
             color: var(--text-secondary);
@@ -807,27 +820,37 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            font-size: 14px;
         }
 
-        /* 计时器弹窗专属样式 */
-        .timer-display {
-            position: relative;
-            width: 210px;
-            height: 210px;
-            margin: 10px auto 20px;
-        }
-        .timer-time {
-            font-size: 42px;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-            letter-spacing: -1px;
-        }
-        .stage-pills {
+        .seg-tabs {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-bottom: 18px;
+            grid-template-columns: 1fr 1fr;
+            background-color: var(--bg-card-elevated);
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 14px;
         }
+        .seg-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 8px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .seg-btn.active {
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+        }
+
+        /* 计时器样式 */
+        .timer-display { position: relative; width: 200px; height: 200px; margin: 8px auto 18px; }
+        .timer-time { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .stage-pills { display: grid; gap: 8px; margin-bottom: 16px; }
         .stage-pill {
             background-color: var(--bg-card-elevated);
             border-radius: 12px;
@@ -843,28 +866,8 @@
             color: var(--text-primary);
             background-color: var(--accent-green-dim);
         }
-        .stage-pill strong {
-            display: block;
-            font-size: 13px;
-            margin-bottom: 2px;
-        }
 
-        /* 表单辅助 */
-        .form-group {
-            margin-bottom: 14px;
-        }
-        .form-label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            margin-bottom: 6px;
-        }
-        .icon-picker {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 8px;
-        }
+        .icon-picker { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
         .icon-opt {
             aspect-ratio: 1;
             border-radius: 12px;
@@ -882,7 +885,7 @@
             background-color: var(--accent-green-dim);
         }
 
-        /* Toast 提示 */
+        /* Toast */
         .toast {
             position: fixed;
             top: calc(16px + var(--safe-top));
@@ -892,8 +895,8 @@
             color: var(--text-primary);
             padding: 10px 18px;
             border-radius: var(--radius-pill);
-            font-size: 14px;
-            font-weight: 600;
+            font-size: 13px;
+            font-weight: 700;
             box-shadow: 0 8px 24px rgba(0,0,0,0.35);
             border: 1px solid var(--border-subtle);
             opacity: 0;
@@ -902,18 +905,13 @@
             z-index: 200;
             white-space: nowrap;
         }
-        .toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     </style>
 </head>
 <body>
 <div class="app-shell">
-    <!-- Toast 提示 -->
     <div id="toast" class="toast"></div>
 
-    <!-- 主内容滚动区 -->
     <main class="app-content">
         <!-- ==================== TAB 1: 今日打卡 ==================== -->
         <section id="tab-today" class="tab-view active">
@@ -922,68 +920,184 @@
                     <div id="today-date-label" class="page-subtitle">星期二 · 12月29日</div>
                     <h1 class="page-title">今日打卡</h1>
                 </div>
-                <button class="btn btn-secondary btn-sm" onclick="openTaskModal(null, true)">
-                    <span id="icon-plus-top"></span> 添加训练
-                </button>
+                <span class="pill-badge" style="background:var(--accent-green-dim);color:var(--accent-green);" id="today-goal-pill" onclick="openProfileModal()">减脂模式</span>
             </div>
 
-            <!-- 顶部概览卡片 -->
+            <!-- 双环概览卡片 -->
             <div class="card overview-card">
-                <div class="ring-wrapper">
-                    <svg class="ring-svg" viewBox="0 0 112 112">
-                        <circle class="ring-track" cx="56" cy="56" r="46"></circle>
-                        <circle id="today-ring" class="ring-progress" cx="56" cy="56" r="46" stroke-dasharray="289.03" stroke-dashoffset="289.03"></circle>
+                <div class="dual-ring-wrapper" onclick="switchTab('diet')" title="点击查看饮食详情">
+                    <svg class="ring-svg" viewBox="0 0 120 120">
+                        <!-- 外环：训练完成度 -->
+                        <circle class="ring-track" cx="60" cy="60" r="50" stroke-width="10"></circle>
+                        <circle id="ring-workout" class="ring-progress" cx="60" cy="60" r="50" stroke="var(--accent-green)" stroke-width="10" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+                        <!-- 内环：饮食热量进度 -->
+                        <circle class="ring-track" cx="60" cy="60" r="36" stroke-width="9"></circle>
+                        <circle id="ring-diet" class="ring-progress" cx="60" cy="60" r="36" stroke="var(--accent-red)" stroke-width="9" stroke-dasharray="226.19" stroke-dashoffset="226.19"></circle>
                     </svg>
                     <div class="ring-center">
                         <span id="today-percent" class="ring-percent">0%</span>
-                        <span class="ring-label">今日完成</span>
+                        <span class="ring-label">训练完成</span>
                     </div>
                 </div>
                 <div class="overview-stats">
-                    <div class="stat-pill">
-                        <div class="stat-pill-left">
-                            <span style="color: var(--accent-orange);" id="icon-flame-stat"></span>
-                            <span>连续打卡</span>
-                        </div>
-                        <div class="stat-pill-val"><span id="stat-streak">0</span> <small style="font-size:12px;color:var(--text-secondary)">天</small></div>
+                    <div class="stat-mini">
+                        <span class="stat-mini-label"><span style="color:var(--accent-orange);" id="icon-flame-stat"></span> 连续打卡</span>
+                        <span class="stat-mini-val"><span id="stat-streak">0</span> <small style="font-size:11px;color:var(--text-secondary);">天</small></span>
                     </div>
-                    <div class="stat-pill">
-                        <div class="stat-pill-left">
-                            <span style="color: var(--accent-cyan);" id="icon-week-stat"></span>
-                            <span>本周已练</span>
-                        </div>
-                        <div class="stat-pill-val"><span id="stat-week">0</span> <small style="font-size:12px;color:var(--text-secondary)">/ 7天</small></div>
+                    <div class="stat-mini">
+                        <span class="stat-mini-label"><span style="color:var(--accent-blue);" id="icon-week-stat"></span> 本周已练</span>
+                        <span class="stat-mini-val"><span id="stat-week">0</span> <small style="font-size:11px;color:var(--text-secondary);">/7天</small></span>
+                    </div>
+                    <div class="stat-mini" onclick="switchTab('diet')" style="cursor:pointer;">
+                        <span class="stat-mini-label"><span style="color:var(--accent-red);" id="icon-burn-stat"></span> 运动消耗</span>
+                        <span class="stat-mini-val" style="color:var(--accent-orange);"><span id="stat-burn">0</span> <small style="font-size:11px;color:var(--text-secondary);">kcal</small></span>
                     </div>
                 </div>
             </div>
 
-            <!-- 训练任务列表 -->
+            <!-- 快捷功能栏 -->
+            <div class="quick-bar">
+                <button class="btn btn-blue btn-sm" onclick="openPlanLibraryModal()">
+                    <span id="icon-plan-btn"></span> 训练计划库 / 导入
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="openTaskModal(null, true)">
+                    <span id="icon-plus-top"></span> 添加项目
+                </button>
+            </div>
+
+            <!-- 训练清单 -->
             <div class="section-label">
-                <span>训练清单</span>
+                <span>今日训练清单</span>
                 <span id="today-task-count" style="font-size:12px;">0/0 已完成</span>
             </div>
             <div id="today-task-list"></div>
 
-            <!-- 底部轻量记录区 -->
+            <!-- 底部身体与状态记录 -->
             <div class="section-label">
                 <span>身体与状态记录</span>
                 <span style="font-size:11px;font-weight:500;">自动保存</span>
             </div>
             <div class="card">
                 <div class="log-grid">
-                    <div class="input-group">
-                        <label for="input-weight">今日体重 (kg)</label>
-                        <input type="number" step="0.1" id="input-weight" class="field-input" placeholder="如 68.5" oninput="saveTodayLog()">
+                    <div>
+                        <label class="form-label" for="input-weight">今日体重 (kg)</label>
+                        <input type="number" step="0.1" id="input-weight" class="field-input" placeholder="68.5" oninput="saveTodayLog()">
                     </div>
-                    <div class="input-group">
-                        <label for="input-note">一句话备注</label>
-                        <input type="text" id="input-note" class="field-input" placeholder="今天状态不错，核心很稳" oninput="saveTodayLog()">
+                    <div>
+                        <label class="form-label" for="input-note">训练备注</label>
+                        <input type="text" id="input-note" class="field-input" placeholder="今天状态不错" oninput="saveTodayLog()">
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== TAB 2: 打卡记录 ==================== -->
+        <!-- ==================== TAB 2: 饮食与热量 ==================== -->
+        <section id="tab-diet" class="tab-view">
+            <div class="page-header">
+                <div>
+                    <div class="page-subtitle">科学控卡 · 均衡营养</div>
+                    <h1 class="page-title">今日饮食</h1>
+                </div>
+                <button class="pill-badge" style="border:none;cursor:pointer;background:var(--accent-blue-dim);color:var(--accent-blue);" id="diet-goal-badge" onclick="openProfileModal()">
+                    减脂 · 1800 kcal ›
+                </button>
+            </div>
+
+            <!-- 热量预算仪表盘 -->
+            <div class="card">
+                <div class="cal-hero">
+                    <div id="cal-remain-label" class="cal-hero-label">今日还能吃</div>
+                    <div id="cal-remain-num" class="cal-hero-num" style="color:var(--accent-green);">1800 <span style="font-size:16px;font-weight:700;">大卡</span></div>
+                </div>
+
+                <div class="progress-bar-bg" style="height:10px;margin-bottom:8px;">
+                    <div id="diet-cal-bar" class="progress-bar-fill" style="width:0%;background:var(--accent-green);"></div>
+                </div>
+
+                <div class="cal-formula">
+                    <div class="cal-f-box">
+                        <div id="f-target" class="cal-f-val">1800</div>
+                        <div class="cal-f-lbl">目标摄入</div>
+                    </div>
+                    <div class="cal-f-box">
+                        <div id="f-eaten" class="cal-f-val" style="color:var(--accent-blue);">0</div>
+                        <div class="cal-f-lbl">已摄入</div>
+                    </div>
+                    <div class="cal-f-box">
+                        <div id="f-burn" class="cal-f-val" style="color:var(--accent-orange);">+0</div>
+                        <div class="cal-f-lbl">运动消耗</div>
+                    </div>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 2px 4px;border-top:1px solid var(--border-subtle);">
+                    <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">将运动消耗计入今日可吃额度</span>
+                    <div id="burn-toggle-switch" class="ios-switch on" style="transform:scale(0.85);transform-origin:right;" onclick="toggleIncludeBurn()"></div>
+                </div>
+
+                <!-- 三大营养素进度条 -->
+                <div class="macros-grid">
+                    <div>
+                        <div class="macro-item-top">
+                            <span style="color:var(--accent-red);">蛋白质</span>
+                            <span id="macro-p-txt">0/135g</span>
+                        </div>
+                        <div class="macro-bar-bg"><div id="macro-p-bar" class="macro-bar-fill" style="width:0%;background:var(--accent-red);"></div></div>
+                    </div>
+                    <div>
+                        <div class="macro-item-top">
+                            <span style="color:var(--accent-blue);">碳水</span>
+                            <span id="macro-c-txt">0/180g</span>
+                        </div>
+                        <div class="macro-bar-bg"><div id="macro-c-bar" class="macro-bar-fill" style="width:0%;background:var(--accent-blue);"></div></div>
+                    </div>
+                    <div>
+                        <div class="macro-item-top">
+                            <span style="color:var(--accent-orange);">脂肪</span>
+                            <span id="macro-f-txt">0/60g</span>
+                        </div>
+                        <div class="macro-bar-bg"><div id="macro-f-bar" class="macro-bar-fill" style="width:0%;background:var(--accent-orange);"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 顶部快速记一笔按钮 -->
+            <button class="btn btn-primary btn-block" style="margin-bottom:14px;" onclick="openFoodPickerModal('lunch')">
+                + 记一笔饮食（内置 65+ 常见食物库）
+            </button>
+
+            <!-- 智能饮食建议 -->
+            <div class="section-label">
+                <span>智能吃什么建议</span>
+                <span id="diet-advice-tag" style="font-size:11px;color:var(--accent-green);">根据剩余热量实时推荐</span>
+            </div>
+            <div class="card">
+                <div id="smart-rec-desc" style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;line-height:1.5;"></div>
+                <div id="smart-rec-grid" class="rec-grid"></div>
+            </div>
+
+            <!-- 每日三餐推荐食谱 -->
+            <div class="section-label">
+                <span>今日推荐三餐搭配</span>
+                <span style="font-size:11px;">一键记入</span>
+            </div>
+            <div class="card">
+                <div class="chip-scroll" id="recipe-goal-chips" style="margin-bottom:10px;">
+                    <button class="chip active" onclick="setRecipeGoal('cut')">减脂控卡 (~1500kcal)</button>
+                    <button class="chip" onclick="setRecipeGoal('maintain')">健康维持 (~1950kcal)</button>
+                    <button class="chip" onclick="setRecipeGoal('bulk')">增肌高蛋白 (~2450kcal)</button>
+                </div>
+                <div id="daily-recipe-list"></div>
+            </div>
+
+            <!-- 今日饮食记录（按餐次） -->
+            <div class="section-label">
+                <span>今日饮食记录</span>
+                <span id="diet-total-count" style="font-size:12px;">0 项</span>
+            </div>
+            <div id="diet-meals-container"></div>
+        </section>
+
+        <!-- ==================== TAB 3: 打卡记录 ==================== -->
         <section id="tab-history" class="tab-view">
             <div class="page-header">
                 <div>
@@ -992,44 +1106,37 @@
                 </div>
             </div>
 
-            <!-- 近12周热力图 -->
             <div class="card">
                 <div class="card-header">
-                    <div class="card-title">近 12 周运动热力图</div>
+                    <div class="card-title">近 12 周训练热力图</div>
                     <span style="font-size:12px;color:var(--text-secondary);">84 天</span>
                 </div>
                 <div class="heatmap-scroll">
                     <div id="heatmap-grid" class="heatmap-grid"></div>
                 </div>
-                <div class="heatmap-legend">
-                    <span>少</span>
-                    <span class="heat-cell"></span>
-                    <span class="heat-cell l1"></span>
-                    <span class="heat-cell l2"></span>
-                    <span class="heat-cell l3"></span>
-                    <span class="heat-cell l4"></span>
-                    <span>满</span>
-                </div>
             </div>
 
-            <!-- 月份日历 -->
             <div class="card">
-                <div class="cal-header">
-                    <button class="btn btn-secondary btn-sm" onclick="changeMonth(-1)">上月</button>
-                    <div id="cal-month-label" class="cal-month">2026年 12月</div>
-                    <button class="btn btn-secondary btn-sm" onclick="changeMonth(1)">下月</button>
+                <div class="card-header">
+                    <button class="btn btn-secondary btn-xs" onclick="changeMonth(-1)">上月</button>
+                    <div id="cal-month-label" style="font-size:16px;font-weight:700;">2026年 12月</div>
+                    <button class="btn btn-secondary btn-xs" onclick="changeMonth(1)">下月</button>
                 </div>
                 <div class="cal-weekdays">
                     <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
                 </div>
                 <div id="cal-days" class="cal-days"></div>
+                <div style="display:flex;gap:14px;justify-content:center;margin-top:12px;font-size:11px;color:var(--text-secondary);">
+                    <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent-green);margin-right:4px;"></span>训练达标</span>
+                    <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent-blue);margin-right:4px;"></span>饮食达标</span>
+                    <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent-red);margin-right:4px;"></span>热量超标</span>
+                </div>
             </div>
 
-            <!-- 选中日期详情 -->
             <div id="day-detail-card" class="card"></div>
         </section>
 
-        <!-- ==================== TAB 3: 数据统计 ==================== -->
+        <!-- ==================== TAB 4: 数据统计 ==================== -->
         <section id="tab-stats" class="tab-view">
             <div class="page-header">
                 <div>
@@ -1048,8 +1155,8 @@
                     <div class="metric-value" style="color:var(--accent-orange);"><span id="m-best-streak">0</span><span class="metric-unit">天</span></div>
                 </div>
                 <div class="metric-card">
-                    <div class="metric-label">本月完成率</div>
-                    <div class="metric-value" style="color:var(--accent-cyan);"><span id="m-month-rate">0</span><span class="metric-unit">%</span></div>
+                    <div class="metric-label">本月训练完成率</div>
+                    <div class="metric-value" style="color:var(--accent-blue);"><span id="m-month-rate">0</span><span class="metric-unit">%</span></div>
                 </div>
                 <div class="metric-card">
                     <div class="metric-label">累计完成训练项</div>
@@ -1057,135 +1164,327 @@
                 </div>
             </div>
 
-            <!-- 最近 7 天完成度柱状图 -->
             <div class="card">
                 <div class="card-header">
-                    <div class="card-title">最近 7 天完成度</div>
-                    <span style="font-size:12px;color:var(--text-secondary);">每日百分比</span>
+                    <div class="card-title">最近 7 天训练完成度</div>
+                    <span style="font-size:12px;color:var(--text-secondary);">每日 %</span>
                 </div>
-                <div id="chart-7days" class="chart-container"></div>
+                <div id="chart-7days"></div>
             </div>
 
-            <!-- 近期体重变化折线图 -->
             <div class="card">
                 <div class="card-header">
-                    <div class="card-title">近期体重趋势</div>
-                    <span id="weight-latest-badge" style="font-size:12px;color:var(--accent-cyan);font-weight:700;">--</span>
+                    <div class="card-title">最近 7 天热量摄入</div>
+                    <span id="chart-cal-target-lbl" style="font-size:12px;color:var(--text-secondary);">目标 1800 kcal</span>
                 </div>
-                <div id="chart-weight" class="chart-container"></div>
+                <div id="chart-7days-cal"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">近期体重变化趋势</div>
+                    <span id="weight-latest-badge" style="font-size:12px;color:var(--accent-blue);font-weight:700;">--</span>
+                </div>
+                <div id="chart-weight"></div>
             </div>
         </section>
 
-        <!-- ==================== TAB 4: 设置与管理 ==================== -->
+        <!-- ==================== TAB 5: 设置与管理 ==================== -->
         <section id="tab-settings" class="tab-view">
             <div class="page-header">
                 <div>
                     <div class="page-subtitle">个性化与数据</div>
-                    <h1 class="page-title">设置与管理</h1>
+                    <h1 class="page-title">设置管理</h1>
                 </div>
             </div>
 
-            <!-- 常驻训练计划管理 -->
-            <div class="section-label">
-                <span>每日默认训练计划</span>
-                <button class="btn btn-secondary btn-sm" onclick="openTaskModal(null, false)">+ 新增常驻项</button>
-            </div>
-            <div id="settings-template-list" class="card" style="padding: 8px 16px;"></div>
-
-            <!-- 外观与桌面教程 -->
-            <div class="section-label"><span>外观与使用</span></div>
+            <div class="section-label"><span>个人档案与热量目标</span></div>
             <div class="card">
+                <div class="setting-row" style="cursor:pointer;" onclick="openProfileModal()">
+                    <div>
+                        <div class="setting-title">身体档案与 BMR/TDEE 计算器</div>
+                        <div id="settings-profile-desc" class="setting-desc">减脂模式 · 目标 1800 kcal</div>
+                    </div>
+                    <span style="color:var(--accent-blue);font-size:14px;font-weight:700;">设置 ›</span>
+                </div>
                 <div class="setting-row">
-                    <div class="setting-info">
-                        <div>
-                            <div class="setting-title">深色模式 (Apple Fitness)</div>
-                            <div class="setting-desc">关闭后切换为浅色 Apple Health 风格</div>
-                        </div>
+                    <div>
+                        <div class="setting-title">深色模式 (Apple Fitness)</div>
+                        <div class="setting-desc">关闭后切换为浅色 Apple Health 风格</div>
                     </div>
                     <div id="theme-switch" class="ios-switch on" onclick="toggleTheme()"></div>
                 </div>
-                <div class="setting-row" style="cursor:pointer;" onclick="openModal('modal-ios-guide')">
-                    <div class="setting-info">
-                        <div>
-                            <div class="setting-title">添加到 iPhone 主屏幕教程</div>
-                            <div class="setting-desc">像原生 App 一样全屏离线打开</div>
-                        </div>
-                    </div>
-                    <span style="color:var(--text-secondary);font-size:14px;font-weight:600;">查看 ›</span>
-                </div>
             </div>
 
-            <!-- 数据安全 -->
+            <div class="section-label">
+                <span>每日默认训练计划</span>
+                <div style="display:flex;gap:6px;">
+                    <button class="btn btn-blue btn-xs" onclick="openPlanLibraryModal()">计划库</button>
+                    <button class="btn btn-secondary btn-xs" onclick="openTaskModal(null, false)">+ 新增</button>
+                </div>
+            </div>
+            <div id="settings-template-list" class="card" style="padding: 8px 16px;"></div>
+
             <div class="section-label"><span>数据备份与安全</span></div>
             <div class="card">
                 <div class="setting-row">
                     <div>
-                        <div class="setting-title">导出备份 JSON</div>
-                        <div class="setting-desc">保存所有打卡记录与计划</div>
+                        <div class="setting-title">导出完整备份 JSON</div>
+                        <div class="setting-desc">包含训练、饮食、身体档案与默认计划</div>
                     </div>
                     <button class="btn btn-secondary btn-sm" onclick="exportData()">导出</button>
                 </div>
                 <div class="setting-row">
                     <div>
                         <div class="setting-title">导入恢复数据</div>
-                        <div class="setting-desc">粘贴备份 JSON 或选择文件</div>
+                        <div class="setting-desc">选择备份文件或粘贴 JSON</div>
                     </div>
                     <button class="btn btn-secondary btn-sm" onclick="openModal('modal-import')">导入</button>
                 </div>
                 <div class="setting-row">
                     <div>
-                        <div class="setting-title" style="color:var(--accent-red);">清空所有数据</div>
+                        <div class="setting-title" style="color:var(--accent-red);">清空所有本地数据</div>
                         <div class="setting-desc">重置为初始默认状态</div>
                     </div>
                     <button class="btn btn-danger btn-sm" onclick="confirmClearData()">清空</button>
                 </div>
             </div>
+
+            <!-- 折叠指南 -->
+            <div class="card">
+                <details>
+                    <summary>
+                        <span>更新网页 / 添加到 iPhone 主屏幕指南</span>
+                        <span style="color:var(--text-secondary);font-size:13px;">展开 ▾</span>
+                    </summary>
+                    <div style="margin-top:12px;font-size:13px;line-height:1.65;color:var(--text-secondary);">
+                        <p style="margin-bottom:8px;"><strong style="color:var(--text-primary);">1. 添加到主屏幕：</strong>在 Safari 中打开本网页，点击底部中间的「分享」按钮，向下滑动选择「添加到主屏幕」，即可像原生 App 一样全屏运行。</p>
+                        <p><strong style="color:var(--text-primary);">2. 更新版本：</strong>若通过 GitHub Pages 部署，只需在仓库中打开 <code style="color:var(--accent-green);">index.html</code> 点击铅笔图标编辑，替换全部代码并 Commit，等待 1 分钟后重新打开桌面 App 即可自动生效，本地打卡记录不会丢失。</p>
+                    </div>
+                </details>
+            </div>
         </section>
     </main>
 
-    <!-- 底部毛玻璃导航栏 -->
+    <!-- 底部 5 标签毛玻璃导航栏 -->
     <nav class="tab-bar">
         <button class="tab-item active" data-tab="today" onclick="switchTab('today')">
-            <span id="nav-icon-today"></span>
-            <span>今日打卡</span>
+            <span id="nav-icon-today"></span><span>今日</span>
+        </button>
+        <button class="tab-item" data-tab="diet" onclick="switchTab('diet')">
+            <span id="nav-icon-diet"></span><span>饮食</span>
         </button>
         <button class="tab-item" data-tab="history" onclick="switchTab('history')">
-            <span id="nav-icon-history"></span>
-            <span>打卡记录</span>
+            <span id="nav-icon-history"></span><span>记录</span>
         </button>
         <button class="tab-item" data-tab="stats" onclick="switchTab('stats')">
-            <span id="nav-icon-stats"></span>
-            <span>数据统计</span>
+            <span id="nav-icon-stats"></span><span>统计</span>
         </button>
         <button class="tab-item" data-tab="settings" onclick="switchTab('settings')">
-            <span id="nav-icon-settings"></span>
-            <span>设置管理</span>
+            <span id="nav-icon-settings"></span><span>设置</span>
         </button>
     </nav>
 
-    <!-- ==================== 弹窗 1: 三段式计时器 ==================== -->
+    <!-- ==================== 弹窗 1: 训练计划库 & 智能导入 ==================== -->
+    <div id="modal-plans" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div class="modal-title">训练计划库 & 导入</div>
+                <button class="icon-btn" onclick="closeModal('modal-plans')">✕</button>
+            </div>
+            <div class="seg-tabs">
+                <button id="seg-plan-lib" class="seg-btn active" onclick="switchPlanModalTab('lib')">推荐计划库 (5套)</button>
+                <button id="seg-plan-imp" class="seg-btn" onclick="switchPlanModalTab('imp')">文本 / JSON 导入</button>
+            </div>
+
+            <div id="plan-tab-lib"></div>
+
+            <div id="plan-tab-imp" style="display:none;">
+                <div class="form-group">
+                    <label class="form-label">粘贴训练计划（每行一项，支持纯文本或 JSON）</label>
+                    <textarea id="plan-import-text" rows="5" class="field-input" placeholder="示例：&#10;慢跑 30分钟&#10;俯卧撑 100个&#10;深蹲 4组&#10;全身拉伸" oninput="previewImportedPlan()"></textarea>
+                </div>
+                <div id="plan-import-preview" style="margin-bottom:14px;"></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button class="btn btn-secondary btn-sm" onclick="applyImportedPlan(false)">导入到今日</button>
+                    <button class="btn btn-primary btn-sm" onclick="applyImportedPlan(true)">设为默认计划</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 弹窗 2: 身体数据与热量计算器 ==================== -->
+    <div id="modal-profile" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div class="modal-title">身体档案与热量计算器</div>
+                <button class="icon-btn" onclick="closeModal('modal-profile')">✕</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-group">
+                    <label class="form-label">性别</label>
+                    <select id="pf-gender" class="field-input" onchange="recalcTDEE()">
+                        <option value="male">男</option>
+                        <option value="female">女</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">年龄 (岁)</label>
+                    <input type="number" id="pf-age" class="field-input" value="26" oninput="recalcTDEE()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">身高 (cm)</label>
+                    <input type="number" id="pf-height" class="field-input" value="175" oninput="recalcTDEE()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">体重 (kg)</label>
+                    <input type="number" step="0.1" id="pf-weight" class="field-input" value="70" oninput="recalcTDEE()">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">日常活动水平</label>
+                <select id="pf-activity" class="field-input" onchange="recalcTDEE()">
+                    <option value="1.2">久坐办公（几乎不运动）</option>
+                    <option value="1.375">轻度活动（每周运动 1-3 次）</option>
+                    <option value="1.55">中度活动（每周运动 3-5 次）</option>
+                    <option value="1.725">高度活动（每周运动 6-7 次）</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">当前健身目标</label>
+                <select id="pf-goal" class="field-input" onchange="recalcTDEE()">
+                    <option value="cut">减脂（热量缺口 -400 kcal）</option>
+                    <option value="maintain">维持体重（TDEE 平衡）</option>
+                    <option value="bulk">增肌（热量盈余 +300 kcal）</option>
+                </select>
+            </div>
+
+            <div class="card" style="background:var(--bg-card-elevated);padding:12px;margin-bottom:14px;">
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                    <span style="color:var(--text-secondary);">基础代谢 (BMR)</span>
+                    <strong id="calc-bmr">1674 kcal</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                    <span style="color:var(--text-secondary);">每日总消耗 (TDEE)</span>
+                    <strong id="calc-tdee">2302 kcal</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--accent-green);">
+                    <span>公式推荐每日目标</span>
+                    <strong id="calc-rec-kcal">1902 kcal</strong>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">每日目标摄入大卡（可手动微调）</label>
+                <input type="number" id="pf-target-kcal" class="field-input" value="1800">
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="saveProfileForm()">保存档案与热量目标</button>
+        </div>
+    </div>
+
+    <!-- ==================== 弹窗 3: 食物选择与自定义录入 ==================== -->
+    <div id="modal-food" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div class="modal-title">记录饮食</div>
+                <button class="icon-btn" onclick="closeModal('modal-food')">✕</button>
+            </div>
+
+            <div class="form-group" style="margin-bottom:10px;">
+                <select id="food-meal-type" class="field-input">
+                    <option value="breakfast">早餐</option>
+                    <option value="lunch">午餐</option>
+                    <option value="dinner">晚餐</option>
+                    <option value="snack">加餐 / 零食</option>
+                </select>
+            </div>
+
+            <div class="seg-tabs">
+                <button id="seg-food-lib" class="seg-btn active" onclick="switchFoodModalTab('lib')">常见食物库 (65+)</button>
+                <button id="seg-food-custom" class="seg-btn" onclick="switchFoodModalTab('custom')">自定义快速录入</button>
+            </div>
+
+            <!-- 食物库面板 -->
+            <div id="food-tab-lib">
+                <input type="text" id="food-search-input" class="field-input" style="margin-bottom:10px;" placeholder="搜索食物，如：鸡胸肉、米饭、拿铁..." oninput="renderFoodLibrary()">
+                <div class="chip-scroll" id="food-cat-chips"></div>
+                <div id="food-list-box" style="max-height:280px;overflow-y:auto;"></div>
+            </div>
+
+            <!-- 份数确认子面板 -->
+            <div id="food-portion-panel" style="display:none;">
+                <div class="card" style="background:var(--bg-card-elevated);margin-bottom:14px;">
+                    <div id="fp-name" style="font-size:17px;font-weight:800;margin-bottom:4px;"></div>
+                    <div id="fp-unit" style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;"></div>
+                    <div style="font-size:26px;font-weight:900;color:var(--accent-green);" id="fp-kcal">0 大卡</div>
+                    <div id="fp-macros" style="font-size:12px;color:var(--text-secondary);margin-top:4px;"></div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;">
+                    <button class="btn btn-secondary btn-sm" onclick="setPortion(0.5)">0.5份</button>
+                    <button class="btn btn-secondary btn-sm" onclick="setPortion(1)">1份</button>
+                    <button class="btn btn-secondary btn-sm" onclick="setPortion(1.5)">1.5份</button>
+                    <button class="btn btn-secondary btn-sm" onclick="setPortion(2)">2份</button>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">自定义份数</label>
+                    <input type="number" step="0.1" min="0.1" id="fp-custom-qty" class="field-input" value="1" oninput="updatePortionPreview()">
+                </div>
+                <div style="display:flex;gap:10px;">
+                    <button class="btn btn-secondary" style="flex:1;" onclick="cancelPortionSelect()">返回列表</button>
+                    <button class="btn btn-primary" style="flex:2;" onclick="confirmAddFood()">确认记入</button>
+                </div>
+            </div>
+
+            <!-- 自定义录入面板 -->
+            <div id="food-tab-custom" style="display:none;">
+                <div class="form-group">
+                    <label class="form-label">食物名称</label>
+                    <input type="text" id="cf-name" class="field-input" placeholder="如：自制鸡肉卷">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">热量 (大卡 / kcal)</label>
+                    <input type="number" id="cf-kcal" class="field-input" placeholder="例如 350">
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
+                    <div>
+                        <label class="form-label">蛋白质 (g)</label>
+                        <input type="number" id="cf-p" class="field-input" placeholder="选填">
+                    </div>
+                    <div>
+                        <label class="form-label">碳水 (g)</label>
+                        <input type="number" id="cf-c" class="field-input" placeholder="选填">
+                    </div>
+                    <div>
+                        <label class="form-label">脂肪 (g)</label>
+                        <input type="number" id="cf-f" class="field-input" placeholder="选填">
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="saveCustomFood()">添加到今日饮食</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 弹窗 4: 计时器 ==================== -->
     <div id="modal-timer" class="modal-backdrop">
         <div class="modal-sheet">
             <div class="modal-header">
                 <div id="timer-modal-title" class="modal-title">爬坡有氧</div>
                 <button class="icon-btn" onclick="closeTimerModal()">✕</button>
             </div>
-
             <div id="timer-stages" class="stage-pills"></div>
-
             <div class="timer-display">
-                <svg class="ring-svg" style="width:210px;height:210px;" viewBox="0 0 210 210">
-                    <circle class="ring-track" cx="105" cy="105" r="92" style="stroke-width:12;"></circle>
-                    <circle id="timer-ring" class="ring-progress" cx="105" cy="105" r="92" style="stroke-width:12;stroke:var(--accent-cyan);" stroke-dasharray="578.05" stroke-dashoffset="0"></circle>
+                <svg class="ring-svg" viewBox="0 0 200 200">
+                    <circle class="ring-track" cx="100" cy="100" r="88" stroke-width="11"></circle>
+                    <circle id="timer-ring" class="ring-progress" cx="100" cy="100" r="88" stroke="var(--accent-blue)" stroke-width="11" stroke-dasharray="552.92" stroke-dashoffset="0"></circle>
                 </svg>
                 <div class="ring-center">
-                    <div id="timer-stage-name" style="font-size:13px;color:var(--accent-cyan);font-weight:700;margin-bottom:4px;">热身阶段</div>
+                    <div id="timer-stage-name" style="font-size:12px;color:var(--accent-blue);font-weight:700;margin-bottom:4px;">热身</div>
                     <div id="timer-countdown" class="timer-time">05:00</div>
-                    <div id="timer-total-hint" style="font-size:12px;color:var(--text-secondary);margin-top:4px;">总计 40 分钟</div>
+                    <div id="timer-total-hint" style="font-size:11px;color:var(--text-secondary);margin-top:4px;">总计 40 分钟</div>
                 </div>
             </div>
-
-            <div style="display:flex;gap:10px;margin-bottom:12px;">
+            <div style="display:flex;gap:10px;margin-bottom:10px;">
                 <button id="btn-timer-toggle" class="btn btn-primary" style="flex:2;" onclick="toggleTimer()">开始计时</button>
                 <button class="btn btn-secondary" style="flex:1;" onclick="resetTimer()">重置</button>
             </div>
@@ -1193,7 +1492,7 @@
         </div>
     </div>
 
-    <!-- ==================== 弹窗 2: 添加/编辑训练任务 ==================== -->
+    <!-- ==================== 弹窗 5: 添加/编辑训练项 ==================== -->
     <div id="modal-task" class="modal-backdrop">
         <div class="modal-sheet">
             <div class="modal-header">
@@ -1203,20 +1502,26 @@
             <input type="hidden" id="edit-task-id">
             <div class="form-group">
                 <label class="form-label">训练名称</label>
-                <input type="text" id="form-task-name" class="field-input" placeholder="例如：核心卷腹、跳绳">
+                <input type="text" id="form-task-name" class="field-input" placeholder="如：跳绳、平板支撑">
             </div>
             <div class="form-group">
                 <label class="form-label">选择图标</label>
                 <div id="form-icon-picker" class="icon-picker"></div>
             </div>
-            <div class="form-group">
-                <label class="form-label">记录类型</label>
-                <select id="form-task-type" class="field-input" onchange="onTaskTypeChange()">
-                    <option value="checkbox">简单勾选型（完成即打勾）</option>
-                    <option value="counter">计数型（如俯卧撑 100 次）</option>
-                    <option value="sets">组数型（如练背 4 组圆点）</option>
-                    <option value="timer">计时型（如爬坡有氧 40 分钟）</option>
-                </select>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-group">
+                    <label class="form-label">记录类型</label>
+                    <select id="form-task-type" class="field-input" onchange="onTaskTypeChange()">
+                        <option value="checkbox">打卡勾选型</option>
+                        <option value="counter">计数累加型</option>
+                        <option value="sets">分组圆点型</option>
+                        <option value="timer">计时器型</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">预计消耗 (kcal)</label>
+                    <input type="number" id="form-task-kcal" class="field-input" value="80" min="0">
+                </div>
             </div>
             <div id="form-target-wrap" class="form-group" style="display:none;">
                 <label id="form-target-label" class="form-label">目标数值</label>
@@ -1229,42 +1534,18 @@
                     <option value="today">仅今日临时添加</option>
                 </select>
             </div>
-            <div style="display:flex;gap:10px;margin-top:18px;">
+            <div style="display:flex;gap:10px;margin-top:14px;">
                 <button class="btn btn-secondary" style="flex:1;" onclick="closeModal('modal-task')">取消</button>
                 <button class="btn btn-primary" style="flex:2;" onclick="saveTaskForm()">保存</button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== 弹窗 3: 添加到 iPhone 桌面教程 ==================== -->
-    <div id="modal-ios-guide" class="modal-backdrop">
-        <div class="modal-sheet">
-            <div class="modal-header">
-                <div class="modal-title">添加到 iPhone 主屏幕</div>
-                <button class="icon-btn" onclick="closeModal('modal-ios-guide')">✕</button>
-            </div>
-            <div style="font-size:14px;line-height:1.7;color:var(--text-secondary);">
-                <p style="margin-bottom:12px;color:var(--text-primary);font-weight:600;">只需 3 步，即可像原生 App 一样全屏运行：</p>
-                <div class="card" style="background:var(--bg-card-elevated);padding:14px;margin-bottom:10px;">
-                    <strong style="color:var(--accent-green);">第 1 步：</strong> 在 iPhone 上使用自带的 <strong>Safari 浏览器</strong> 打开本页面。
-                </div>
-                <div class="card" style="background:var(--bg-card-elevated);padding:14px;margin-bottom:10px;">
-                    <strong style="color:var(--accent-green);">第 2 步：</strong> 点击底部工具栏正中间的 <strong>「分享」按钮</strong>（方框带向上箭头图标）。
-                </div>
-                <div class="card" style="background:var(--bg-card-elevated);padding:14px;margin-bottom:14px;">
-                    <strong style="color:var(--accent-green);">第 3 步：</strong> 向上滑动菜单，点击 <strong>「添加到主屏幕」</strong>，然后点击右上角「添加」即可。
-                </div>
-                <p style="font-size:12px;">提示：所有数据保存在手机本地 Safari 存储中，建议定期在设置中导出 JSON 备份。</p>
-            </div>
-            <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="closeModal('modal-ios-guide')">我知道了</button>
-        </div>
-    </div>
-
-    <!-- ==================== 弹窗 4: 导入数据 ==================== -->
+    <!-- ==================== 弹窗 6: 导入备份 JSON ==================== -->
     <div id="modal-import" class="modal-backdrop">
         <div class="modal-sheet">
             <div class="modal-header">
-                <div class="modal-title">导入恢复数据</div>
+                <div class="modal-title">导入恢复备份</div>
                 <button class="icon-btn" onclick="closeModal('modal-import')">✕</button>
             </div>
             <div class="form-group">
@@ -1272,21 +1553,21 @@
                 <input type="file" id="import-file-input" accept=".json" class="field-input" onchange="handleImportFile(event)">
             </div>
             <div class="form-group">
-                <label class="form-label">或直接粘贴备份 JSON 文本</label>
-                <textarea id="import-json-text" rows="5" class="field-input" placeholder='{"theme":"dark","templates":[...],"records":{...}}'></textarea>
+                <label class="form-label">或粘贴备份 JSON</label>
+                <textarea id="import-json-text" rows="5" class="field-input" placeholder='{"theme":"dark",...}'></textarea>
             </div>
             <button class="btn btn-primary btn-block" onclick="importDataFromText()">确认导入并覆盖</button>
         </div>
     </div>
 
-    <!-- ==================== 弹窗 5: 通用确认框 (替代 confirm) ==================== -->
+    <!-- ==================== 弹窗 7: 通用确认框 ==================== -->
     <div id="modal-confirm" class="modal-backdrop">
         <div class="modal-sheet">
             <div class="modal-header">
                 <div id="confirm-title" class="modal-title">确认操作</div>
                 <button class="icon-btn" onclick="closeModal('modal-confirm')">✕</button>
             </div>
-            <p id="confirm-msg" style="font-size:15px;color:var(--text-secondary);line-height:1.5;margin-bottom:20px;"></p>
+            <p id="confirm-msg" style="font-size:14px;color:var(--text-secondary);line-height:1.5;margin-bottom:18px;"></p>
             <div style="display:flex;gap:10px;">
                 <button class="btn btn-secondary" style="flex:1;" onclick="closeModal('modal-confirm')">取消</button>
                 <button id="confirm-ok-btn" class="btn btn-danger" style="flex:1;">确认</button>
@@ -1296,187 +1577,279 @@
 </div>
 
 <script>
-/* ==================== 内联 SVG 图标库 (零外部依赖) ==================== */
+/* ==================== 内联 SVG 图标库 ==================== */
 const ICONS = {
-    today: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>',
-    history: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
-    stats: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
-    settings: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
-    plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
-    check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
-    flame: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.5 3.5-2 5.5-2 8.5 0 1.7 1.3 3 3 3s3-1.3 3-3c0-1-.4-2-1-2.8 2.4 1.3 4 3.8 4 6.8 0 4.1-3.1 7.5-7 7.5s-7-3.4-7-7.5c0-4.2 3.2-8.2 7-12.5z"/></svg>',
-    week: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
-    run: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="4" r="2"/><path d="M10 17l-2 4"/><path d="M14 14l3 7"/><path d="M7 11l4-2 3 3 4-1"/><path d="M9 13l-3 4"/></svg>',
-    muscle: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h12"/><path d="M4 14h2v4H4z"/><path d="M18 14h2v4h-2z"/><path d="M8 10h8v8H8z"/><path d="M10 6h4v4h-4z"/></svg>',
-    back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M8 7v10a4 4 0 0 0 8 0V7"/><line x1="12" y1="7" x2="12" y2="17"/></svg>',
-    stretch: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M4 11h16"/><path d="M12 7v7"/><path d="M12 14l-4 6"/><path d="M12 14l4 6"/></svg>',
-    heart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
-    bolt: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+    today: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>',
+    diet: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>',
+    history: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    stats: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+    settings: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    plus: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+    plan: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+    check: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    flame: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.5 3.5-2 5.5-2 8.5 0 1.7 1.3 3 3 3s3-1.3 3-3c0-1-.4-2-1-2.8 2.4 1.3 4 3.8 4 6.8 0 4.1-3.1 7.5-7 7.5s-7-3.4-7-7.5c0-4.2 3.2-8.2 7-12.5z"/></svg>',
+    week: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    run: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="4" r="2"/><path d="M10 17l-2 4"/><path d="M14 14l3 7"/><path d="M7 11l4-2 3 3 4-1"/><path d="M9 13l-3 4"/></svg>',
+    muscle: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h12"/><path d="M4 14h2v4H4z"/><path d="M18 14h2v4h-2z"/><path d="M8 10h8v8H8z"/><path d="M10 6h4v4h-4z"/></svg>',
+    back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M8 7v10a4 4 0 0 0 8 0V7"/><line x1="12" y1="7" x2="12" y2="17"/></svg>',
+    stretch: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M4 11h16"/><path d="M12 7v7"/><path d="M12 14l-4 6"/><path d="M12 14l4 6"/></svg>',
+    heart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+    bolt: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+};
+const TASK_ICON_KEYS = ['run', 'muscle', 'back', 'stretch', 'heart', 'bolt'];
+
+/* ==================== 内置 5 套推荐训练计划库 ==================== */
+const PRESET_PLANS = [
+    {
+        id: 'plan_cut', name: '经典减脂燃脂计划', tag: '减脂', duration: '55分钟', kcal: 440,
+        tasks: [
+            { id: 'tpl_incline', name: '爬坡有氧', icon: 'run', type: 'timer', target: 40, kcal: 280, stages: [{name:'热身',mins:5},{name:'坡度快走',mins:30},{name:'冷身',mins:5}] },
+            { id: 'tpl_pushup', name: '俯卧撑', icon: 'muscle', type: 'counter', target: 100, kcal: 70 },
+            { id: 'tpl_back', name: '自重练背', icon: 'back', type: 'sets', target: 4, kcal: 60 },
+            { id: 'tpl_stretch', name: '拉伸放松', icon: 'stretch', type: 'checkbox', target: 1, kcal: 30 }
+        ]
+    },
+    {
+        id: 'plan_home', name: '居家零器械全身塑形', tag: '塑形', duration: '35分钟', kcal: 310,
+        tasks: [
+            { id: 'h_jump', name: '开合跳热身', icon: 'run', type: 'timer', target: 5, kcal: 50 },
+            { id: 'h_squat', name: '标准深蹲', icon: 'bolt', type: 'sets', target: 4, kcal: 80 },
+            { id: 'h_push', name: '俯卧撑', icon: 'muscle', type: 'counter', target: 60, kcal: 60 },
+            { id: 'h_plank', name: '平板支撑', icon: 'heart', type: 'sets', target: 3, kcal: 45 },
+            { id: 'h_bridge', name: '臀桥激活', icon: 'back', type: 'sets', target: 4, kcal: 50 },
+            { id: 'h_stretch', name: '全身拉伸', icon: 'stretch', type: 'checkbox', target: 1, kcal: 25 }
+        ]
+    },
+    {
+        id: 'plan_bulk', name: '健身房增肌基础计划', tag: '增肌', duration: '60分钟', kcal: 380,
+        tasks: [
+            { id: 'b_warm', name: '跑步机热身', icon: 'run', type: 'timer', target: 8, kcal: 60 },
+            { id: 'b_bench', name: '卧推 / 上肢推', icon: 'muscle', type: 'sets', target: 4, kcal: 90 },
+            { id: 'b_pull', name: '高位下拉 / 划船', icon: 'back', type: 'sets', target: 4, kcal: 90 },
+            { id: 'b_leg', name: '深蹲 / 腿举', icon: 'bolt', type: 'sets', target: 4, kcal: 100 },
+            { id: 'b_core', name: '核心卷腹', icon: 'heart', type: 'sets', target: 3, kcal: 40 }
+        ]
+    },
+    {
+        id: 'plan_newbie', name: '零基础新手唤醒计划', tag: '新手', duration: '40分钟', kcal: 240,
+        tasks: [
+            { id: 'n_walk', name: '户外/室内快走', icon: 'run', type: 'timer', target: 30, kcal: 160 },
+            { id: 'n_crunch', name: '简易卷腹', icon: 'heart', type: 'counter', target: 40, kcal: 30 },
+            { id: 'n_wall', name: '靠墙静蹲', icon: 'bolt', type: 'sets', target: 3, kcal: 30 },
+            { id: 'n_stretch', name: '全身放松拉伸', icon: 'stretch', type: 'checkbox', target: 1, kcal: 20 }
+        ]
+    },
+    {
+        id: 'plan_posture', name: '久坐办公族体态改善', tag: '体态', duration: '20分钟', kcal: 100,
+        tasks: [
+            { id: 'p_chest', name: '开肩扩胸伸展', icon: 'stretch', type: 'sets', target: 3, kcal: 25 },
+            { id: 'p_ytwl', name: 'YTWL 背部激活', icon: 'back', type: 'sets', target: 3, kcal: 35 },
+            { id: 'p_cat', name: '猫牛式脊柱放松', icon: 'heart', type: 'sets', target: 3, kcal: 20 },
+            { id: 'p_neck', name: '颈部斜方肌放松', icon: 'stretch', type: 'checkbox', target: 1, kcal: 20 }
+        ]
+    }
+];
+
+/* ==================== 内置 68 种常见中国日常及健身食物库 ==================== */
+const FOOD_DB = [
+    // 主食碳水
+    { id:'f1', cat:'主食碳水', name:'白米饭', unit:'1小碗 150g', kcal:174, p:3.9, c:38.8, f:0.4 },
+    { id:'f2', cat:'主食碳水', name:'糙米饭', unit:'1小碗 150g', kcal:167, p:3.8, c:35.0, f:1.3 },
+    { id:'f3', cat:'主食碳水', name:'蒸红薯', unit:'1个中等 150g', kcal:129, p:2.4, c:30.2, f:0.2 },
+    { id:'f4', cat:'主食碳水', name:'煮玉米', unit:'1根 200g', kcal:212, p:6.4, c:42.0, f:2.4 },
+    { id:'f5', cat:'主食碳水', name:'全麦面包', unit:'2片 80g', kcal:196, p:7.6, c:34.0, f:3.2 },
+    { id:'f6', cat:'主食碳水', name:'即食燕麦片', unit:'干重 50g', kcal:188, p:6.8, c:31.5, f:3.4 },
+    { id:'f7', cat:'主食碳水', name:'白馒头', unit:'1个 100g', kcal:223, p:7.0, c:47.0, f:1.1 },
+    { id:'f8', cat:'主食碳水', name:'鲜肉大包', unit:'1个 100g', kcal:227, p:7.5, c:32.0, f:7.6 },
+    { id:'f9', cat:'主食碳水', name:'油条', unit:'1根 60g', kcal:232, p:4.1, c:30.6, f:10.5 },
+    { id:'f10', cat:'主食碳水', name:'煎饼果子(常规)', unit:'1套 250g', kcal:510, p:15.0, c:62.0, f:22.0 },
+    { id:'f11', cat:'主食碳水', name:'荞麦面(煮熟)', unit:'1碗 200g', kcal:210, p:8.2, c:43.0, f:0.8 },
+    { id:'f12', cat:'主食碳水', name:'挂面/清汤面', unit:'1碗 250g', kcal:280, p:9.0, c:56.0, f:1.5 },
+    { id:'f13', cat:'主食碳水', name:'蒸紫薯', unit:'1个 150g', kcal:123, p:2.3, c:28.0, f:0.2 },
+    { id:'f14', cat:'主食碳水', name:'小米粥', unit:'1碗 250g', kcal:115, p:2.8, c:24.0, f:0.8 },
+    { id:'f15', cat:'主食碳水', name:'鸡蛋灌饼', unit:'1个 180g', kcal:410, p:13.0, c:48.0, f:18.0 },
+    { id:'f16', cat:'主食碳水', name:'意大利面(煮熟)', unit:'1盘 200g', kcal:260, p:9.5, c:51.0, f:1.8 },
+    // 优质蛋白
+    { id:'f17', cat:'优质蛋白', name:'水煮鸡胸肉', unit:'100g', kcal:133, p:24.6, c:1.5, f:3.0 },
+    { id:'f18', cat:'优质蛋白', name:'水煮鸡蛋', unit:'1个 50g', kcal:72, p:6.3, c:0.6, f:4.8 },
+    { id:'f19', cat:'优质蛋白', name:'少油煎蛋', unit:'1个 55g', kcal:115, p:6.4, c:0.7, f:9.5 },
+    { id:'f20', cat:'优质蛋白', name:'瘦牛肉(卤/煎)', unit:'100g', kcal:158, p:26.0, c:1.0, f:5.2 },
+    { id:'f21', cat:'优质蛋白', name:'去皮鸡腿肉', unit:'100g', kcal:146, p:20.2, c:0.5, f:6.8 },
+    { id:'f22', cat:'优质蛋白', name:'水煮虾仁', unit:'100g', kcal:93, p:20.6, c:0.8, f:0.7 },
+    { id:'f23', cat:'优质蛋白', name:'三文鱼', unit:'100g', kcal:182, p:20.4, c:0.0, f:10.8 },
+    { id:'f24', cat:'优质蛋白', name:'巴沙鱼/龙利鱼', unit:'100g', kcal:90, p:16.5, c:0.5, f:2.2 },
+    { id:'f25', cat:'优质蛋白', name:'北豆腐/老豆腐', unit:'150g', kcal:126, p:13.8, c:3.6, f:6.3 },
+    { id:'f26', cat:'优质蛋白', name:'无糖豆浆', unit:'1杯 300ml', kcal:93, p:9.0, c:3.6, f:4.8 },
+    { id:'f27', cat:'优质蛋白', name:'纯牛奶', unit:'1盒 250ml', kcal:160, p:8.0, c:12.0, f:8.8 },
+    { id:'f28', cat:'优质蛋白', name:'脱脂纯牛奶', unit:'1盒 250ml', kcal:88, p:8.3, c:12.5, f:0.4 },
+    { id:'f29', cat:'优质蛋白', name:'无糖希腊酸奶', unit:'1杯 100g', kcal:72, p:8.5, c:4.8, f:2.0 },
+    { id:'f30', cat:'优质蛋白', name:'乳清蛋白粉', unit:'1勺 30g', kcal:120, p:24.0, c:2.5, f:1.5 },
+    { id:'f31', cat:'优质蛋白', name:'猪里脊肉(瘦)', unit:'100g', kcal:143, p:20.5, c:1.2, f:6.2 },
+    { id:'f32', cat:'优质蛋白', name:'鸡蛋羹', unit:'1碗 150g', kcal:110, p:8.5, c:2.0, f:7.2 },
+    { id:'f33', cat:'优质蛋白', name:'卤牛肉', unit:'100g', kcal:175, p:28.0, c:2.5, f:5.8 },
+    { id:'f34', cat:'优质蛋白', name:'去皮鸭胸肉', unit:'100g', kcal:140, p:21.0, c:0.5, f:5.5 },
+    // 蔬菜水果
+    { id:'f35', cat:'蔬菜水果', name:'水煮西兰花', unit:'150g', kcal:51, p:4.2, c:9.9, f:0.6 },
+    { id:'f36', cat:'蔬菜水果', name:'白灼生菜', unit:'150g', kcal:24, p:2.0, c:4.2, f:0.3 },
+    { id:'f37', cat:'蔬菜水果', name:'黄瓜', unit:'1根 200g', kcal:32, p:1.4, c:6.2, f:0.2 },
+    { id:'f38', cat:'蔬菜水果', name:'番茄/西红柿', unit:'1个 150g', kcal:27, p:1.4, c:5.8, f:0.3 },
+    { id:'f39', cat:'蔬菜水果', name:'香蕉', unit:'1根 100g', kcal:89, p:1.1, c:22.8, f:0.3 },
+    { id:'f40', cat:'蔬菜水果', name:'苹果', unit:'1个 200g', kcal:104, p:0.6, c:27.6, f:0.4 },
+    { id:'f41', cat:'蔬菜水果', name:'蓝莓', unit:'1盒 100g', kcal:57, p:0.7, c:14.5, f:0.3 },
+    { id:'f42', cat:'蔬菜水果', name:'牛油果', unit:'半个 75g', kcal:120, p:1.5, c:6.4, f:11.0 },
+    { id:'f43', cat:'蔬菜水果', name:'圣女果', unit:'10颗 150g', kcal:33, p:1.5, c:7.0, f:0.3 },
+    { id:'f44', cat:'蔬菜水果', name:'橙子', unit:'1个 200g', kcal:94, p:1.8, c:23.6, f:0.2 },
+    { id:'f45', cat:'蔬菜水果', name:'清炒菠菜', unit:'150g', kcal:65, p:3.8, c:6.2, f:3.0 },
+    { id:'f46', cat:'蔬菜水果', name:'草莓', unit:'150g', kcal:48, p:1.0, c:11.5, f:0.4 },
+    { id:'f47', cat:'蔬菜水果', name:'猕猴桃', unit:'1个 100g', kcal:61, p:1.1, c:14.7, f:0.5 },
+    { id:'f48', cat:'蔬菜水果', name:'红心火龙果', unit:'半个 150g', kcal:78, p:1.6, c:19.0, f:0.3 },
+    { id:'f49', cat:'蔬菜水果', name:'西瓜', unit:'1大块 250g', kcal:75, p:1.5, c:18.8, f:0.3 },
+    // 饮品与外食
+    { id:'f50', cat:'饮品外食', name:'冰美式咖啡(无糖)', unit:'1大杯 400ml', kcal:15, p:0.5, c:2.0, f:0.2 },
+    { id:'f51', cat:'饮品外食', name:'拿铁咖啡(不加糖)', unit:'1大杯 400ml', kcal:165, p:8.5, c:13.0, f:8.5 },
+    { id:'f52', cat:'饮品外食', name:'生椰拿铁(少糖)', unit:'1大杯 400ml', kcal:245, p:4.5, c:28.0, f:12.5 },
+    { id:'f53', cat:'饮品外食', name:'无糖乌龙茶', unit:'1瓶 500ml', kcal:0, p:0.0, c:0.0, f:0.0 },
+    { id:'f54', cat:'饮品外食', name:'珍珠奶茶(正常糖)', unit:'1中杯 500ml', kcal:460, p:4.0, c:78.0, f:14.0 },
+    { id:'f55', cat:'饮品外食', name:'可乐(含糖)', unit:'1罐 330ml', kcal:142, p:0.0, c:35.0, f:0.0 },
+    { id:'f56', cat:'饮品外食', name:'轻食鸡胸肉沙拉', unit:'1份(油醋汁)', kcal:360, p:32.0, c:30.0, f:11.0 },
+    { id:'f57', cat:'饮品外食', name:'麻辣烫(清汤不喝汤)', unit:'1份 500g', kcal:520, p:28.0, c:52.0, f:20.0 },
+    { id:'f58', cat:'饮品外食', name:'黄焖鸡米饭', unit:'1份常规', kcal:740, p:34.0, c:85.0, f:28.0 },
+    { id:'f59', cat:'饮品外食', name:'沙县鸡腿饭', unit:'1份常规', kcal:690, p:30.0, c:82.0, f:25.0 },
+    { id:'f60', cat:'饮品外食', name:'家常盖浇饭', unit:'1份常规', kcal:720, p:22.0, c:92.0, f:28.0 },
+    { id:'f61', cat:'饮品外食', name:'兰州牛肉面', unit:'1碗', kcal:540, p:20.0, c:84.0, f:12.0 },
+    { id:'f62', cat:'饮品外食', name:'猪肉白菜水饺', unit:'10个 200g', kcal:430, p:17.0, c:52.0, f:16.5 },
+    { id:'f63', cat:'饮品外食', name:'煎饺/锅贴', unit:'6个 150g', kcal:395, p:13.0, c:42.0, f:19.0 },
+    { id:'f64', cat:'饮品外食', name:'每日坚果(原味)', unit:'1小包 25g', kcal:145, p:4.2, c:6.5, f:11.8 },
+    { id:'f65', cat:'饮品外食', name:'85%黑巧克力', unit:'2小块 15g', kcal:86, p:1.5, c:4.5, f:6.8 },
+    { id:'f66', cat:'饮品外食', name:'鸡肉卷/汉堡', unit:'1个', kcal:480, p:22.0, c:48.0, f:22.0 },
+    { id:'f67', cat:'饮品外食', name:'烤冷面(加蛋肠)', unit:'1份', kcal:530, p:16.0, c:65.0, f:22.0 },
+    { id:'f68', cat:'饮品外食', name:'香辣鸡翅/炸鸡块', unit:'2块', kcal:340, p:18.0, c:16.0, f:22.0 }
+];
+
+/* ==================== 每日推荐三餐食谱 ==================== */
+const DAILY_RECIPES = {
+    cut: [
+        { mealType:'breakfast', title:'减脂元气早餐', desc:'水煮鸡蛋2个 + 燕麦片50g + 无糖豆浆300ml', kcal:425, p:28, c:36, f:18 },
+        { mealType:'lunch', title:'高蛋白控卡午餐', desc:'糙米饭1碗 + 水煮鸡胸肉150g + 西兰花150g', kcal:418, p:45, c:47, f:6 },
+        { mealType:'dinner', title:'清爽燃脂晚餐', desc:'蒸红薯1个 + 水煮虾仁150g + 白灼生菜150g', kcal:293, p:35, c:36, f:2 }
+    ],
+    maintain: [
+        { mealType:'breakfast', title:'均衡活力早餐', desc:'全麦面包2片 + 煎蛋1个 + 纯牛奶250ml + 香蕉1根', kcal:560, p:23, c:70, f:22 },
+        { mealType:'lunch', title:'经典营养午餐', desc:'白米饭1.2碗 + 瘦牛肉150g + 清炒菠菜150g', kcal:510, p:47, c:54, f:11 },
+        { mealType:'dinner', title:'优质蛋白晚餐', desc:'荞麦面1碗 + 三文鱼120g + 番茄1个', kcal:455, p:34, c:49, f:14 }
+    ],
+    bulk: [
+        { mealType:'breakfast', title:'增肌碳蛋早餐', desc:'全麦面包3片 + 水煮蛋3个 + 纯牛奶250ml + 燕麦50g', kcal:858, p:45, c:97, f:31 },
+        { mealType:'lunch', title:'高碳高蛋午餐', desc:'白米饭2碗 + 去皮鸡腿肉200g + 西兰花150g', kcal:691, p:52, c:89, f:15 },
+        { mealType:'dinner', title:'练后修复晚餐', desc:'意大利面1.5盘 + 卤牛肉150g + 蛋白粉1勺', kcal:772, p:80, c:83, f:13 }
+    ]
 };
 
-const TASK_ICON_KEYS = ['run', 'muscle', 'back', 'stretch', 'heart', 'bolt'];
-const STORAGE_KEY = 'apple_fitness_pwa_v1';
+const STORAGE_KEY = 'apple_fitness_pwa_v2';
+const LEGACY_KEY = 'apple_fitness_pwa_v1';
 
-/* ==================== 默认数据与状态 ==================== */
-function getDefaultTemplates() {
-    return [
-        {
-            id: 'tpl_incline',
-            name: '爬坡有氧',
-            icon: 'run',
-            type: 'timer',
-            target: 40,
-            stages: [
-                { name: '热身', mins: 5 },
-                { name: '坡度快走', mins: 30 },
-                { name: '冷身', mins: 5 }
-            ]
-        },
-        {
-            id: 'tpl_pushup',
-            name: '俯卧撑',
-            icon: 'muscle',
-            type: 'counter',
-            target: 100
-        },
-        {
-            id: 'tpl_back',
-            name: '自重练背',
-            icon: 'back',
-            type: 'sets',
-            target: 4
-        },
-        {
-            id: 'tpl_stretch',
-            name: '拉伸放松',
-            icon: 'stretch',
-            type: 'checkbox',
-            target: 1
-        }
-    ];
-}
-
+/* ==================== 全局状态 ==================== */
 let appState = {
     theme: 'dark',
-    templates: getDefaultTemplates(),
+    profile: {
+        gender: 'male', age: 26, height: 175, weight: 70,
+        activity: 1.375, goal: 'cut',
+        targetKcal: 1800, proteinTarget: 135, carbsTarget: 180, fatTarget: 60,
+        includeBurn: true
+    },
+    templates: JSON.parse(JSON.stringify(PRESET_PLANS[0].tasks)),
     records: {}
 };
 
 let currentCalDate = new Date();
 let selectedHistoryDate = getDateStr(new Date());
 let selectedIconKey = 'run';
+let selectedFoodCat = '全部';
+let activeFoodItem = null;
+let activeRecipeGoal = 'cut';
+let parsedImportTasks = [];
 let confirmCallback = null;
 
-// 计时器运行时状态
 let timerState = {
-    taskId: null,
-    stages: [],
-    stageIndex: 0,
-    remainingSec: 0,
-    totalStageSec: 1,
-    intervalId: null,
-    running: false
+    taskId: null, stages: [], stageIndex: 0,
+    remainingSec: 0, totalStageSec: 1, intervalId: null, running: false
 };
 
-/* ==================== 日期工具函数 ==================== */
+/* ==================== 日期与工具函数 ==================== */
 function getDateStr(date) {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
-
 function parseDateStr(str) {
     const [y, m, d] = str.split('-').map(Number);
     return new Date(y, m - 1, d);
 }
-
-function getTodayStr() {
-    return getDateStr(new Date());
-}
-
+function getTodayStr() { return getDateStr(new Date()); }
 function formatChineseDate(date) {
     const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
     return `${days[date.getDay()]} · ${date.getMonth() + 1}月${date.getDate()}日`;
 }
+function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
 
-/* ==================== 存储与数据同步 ==================== */
+/* ==================== 存储与向后兼容迁移 ==================== */
 function loadState() {
     try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) raw = localStorage.getItem(LEGACY_KEY); // 自动兼容旧版数据
         if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
                 appState.theme = parsed.theme || 'dark';
-                appState.templates = Array.isArray(parsed.templates) ? parsed.templates : getDefaultTemplates();
-                appState.records = parsed.records || {};
+                if (parsed.profile) appState.profile = { ...appState.profile, ...parsed.profile };
+                if (Array.isArray(parsed.templates)) appState.templates = parsed.templates;
+                if (parsed.records) appState.records = parsed.records;
             }
         }
-    } catch (e) {
-        console.error('读取数据失败:', e);
-    }
+    } catch (e) { console.error(e); }
     applyTheme();
     ensureTodayRecord();
 }
 
 function saveState() {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-    } catch (e) {
-        showToast('本地存储空间不足');
-    }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); }
+    catch (e) { showToast('本地存储空间不足'); }
 }
 
-// 确保今日记录与常驻模板保持同步（保留已有进度）
+function createTaskInstance(tpl, todayOnly) {
+    return {
+        id: tpl.id, name: tpl.name, icon: tpl.icon || 'bolt',
+        type: tpl.type, target: Number(tpl.target) || 1,
+        kcal: Number(tpl.kcal) || 50,
+        stages: tpl.stages || null,
+        value: 0, completed: false, todayOnly: !!todayOnly
+    };
+}
+
 function ensureTodayRecord() {
     const today = getTodayStr();
     if (!appState.records[today]) {
         appState.records[today] = {
             tasks: appState.templates.map(t => createTaskInstance(t, false)),
-            weight: '',
-            note: ''
+            weight: '', note: '', meals: []
         };
     } else {
         const rec = appState.records[today];
-        const existingMap = new Map(rec.tasks.map(t => [t.id, t]));
+        if (!Array.isArray(rec.meals)) rec.meals = [];
+        const existingMap = new Map((rec.tasks || []).map(t => [t.id, t]));
         const synced = [];
-        // 同步常驻模板
         appState.templates.forEach(tpl => {
             if (existingMap.has(tpl.id)) {
                 const prev = existingMap.get(tpl.id);
-                synced.push({
-                    ...prev,
-                    name: tpl.name,
-                    icon: tpl.icon,
-                    type: tpl.type,
-                    target: tpl.target,
-                    stages: tpl.stages || prev.stages
-                });
+                synced.push({ ...prev, name: tpl.name, icon: tpl.icon, type: tpl.type, target: tpl.target, kcal: tpl.kcal ?? prev.kcal ?? 50, stages: tpl.stages || prev.stages });
             } else {
                 synced.push(createTaskInstance(tpl, false));
             }
         });
-        // 保留今日临时添加的任务
-        rec.tasks.forEach(t => {
-            if (t.todayOnly) synced.push(t);
-        });
+        (rec.tasks || []).forEach(t => { if (t.todayOnly) synced.push(t); });
         rec.tasks = synced;
     }
     saveState();
-}
-
-function createTaskInstance(tpl, todayOnly) {
-    return {
-        id: tpl.id,
-        name: tpl.name,
-        icon: tpl.icon || 'bolt',
-        type: tpl.type,
-        target: Number(tpl.target) || 1,
-        stages: tpl.stages || null,
-        value: 0,
-        completed: false,
-        todayOnly: !!todayOnly
-    };
 }
 
 function isTaskCompleted(task) {
@@ -1487,70 +1860,89 @@ function isTaskCompleted(task) {
 function getDayCompletionRate(dateStr) {
     const rec = appState.records[dateStr];
     if (!rec || !rec.tasks || rec.tasks.length === 0) return 0;
-    const done = rec.tasks.filter(isTaskCompleted).length;
-    return Math.round((done / rec.tasks.length) * 100);
+    return Math.round((rec.tasks.filter(isTaskCompleted).length / rec.tasks.length) * 100);
+}
+
+function getDayWorkoutBurn(dateStr) {
+    const rec = appState.records[dateStr];
+    if (!rec || !rec.tasks) return 0;
+    return rec.tasks.reduce((sum, t) => sum + (isTaskCompleted(t) ? (Number(t.kcal) || 0) : 0), 0);
+}
+
+function getDayDietSummary(dateStr) {
+    const rec = appState.records[dateStr];
+    const meals = (rec && Array.isArray(rec.meals)) ? rec.meals : [];
+    return meals.reduce((acc, m) => {
+        acc.kcal += Number(m.kcal) || 0;
+        acc.p += Number(m.p) || 0;
+        acc.c += Number(m.c) || 0;
+        acc.f += Number(m.f) || 0;
+        return acc;
+    }, { kcal: 0, p: 0, c: 0, f: 0, count: meals.length });
 }
 
 /* ==================== 主题与导航 ==================== */
 function applyTheme() {
     document.documentElement.setAttribute('data-theme', appState.theme);
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', appState.theme === 'dark' ? '#000000' : '#F2F2F7');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', appState.theme === 'dark' ? '#000000' : '#F2F2F7');
     const sw = document.getElementById('theme-switch');
     if (sw) sw.classList.toggle('on', appState.theme === 'dark');
 }
-
 function toggleTheme() {
     appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
     applyTheme();
     saveState();
 }
-
 function switchTab(tabName) {
     document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
     document.getElementById(`tab-${tabName}`).classList.add('active');
     document.querySelector(`.tab-item[data-tab="${tabName}"]`).classList.add('active');
-
     if (tabName === 'today') renderToday();
+    if (tabName === 'diet') renderDiet();
     if (tabName === 'history') renderHistory();
     if (tabName === 'stats') renderStats();
     if (tabName === 'settings') renderSettings();
 }
 
-/* ==================== TAB 1: 今日打卡渲染与交互 ==================== */
+/* ==================== TAB 1: 今日打卡渲染 ==================== */
 function renderToday() {
     ensureTodayRecord();
     const today = getTodayStr();
     const rec = appState.records[today];
+    const goalLabels = { cut: '减脂模式', maintain: '维持模式', bulk: '增肌模式' };
 
     document.getElementById('today-date-label').textContent = formatChineseDate(new Date());
+    document.getElementById('today-goal-pill').textContent = goalLabels[appState.profile.goal] || '减脂模式';
 
-    // 计算进度环
+    // 外环：训练完成度
     const total = rec.tasks.length;
     const doneCount = rec.tasks.filter(isTaskCompleted).length;
-    const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
-
-    const circumference = 2 * Math.PI * 46;
-    const offset = circumference * (1 - pct / 100);
-    document.getElementById('today-ring').style.strokeDashoffset = offset;
-    document.getElementById('today-percent').textContent = `${pct}%`;
+    const workoutPct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+    const outerCirc = 2 * Math.PI * 50;
+    document.getElementById('ring-workout').style.strokeDashoffset = outerCirc * (1 - workoutPct / 100);
+    document.getElementById('today-percent').textContent = `${workoutPct}%`;
     document.getElementById('today-task-count').textContent = `${doneCount}/${total} 已完成`;
 
-    // 连续打卡 & 本周已练
+    // 内环：饮食热量进度
+    const dietSum = getDayDietSummary(today);
+    const burn = getDayWorkoutBurn(today);
+    const budget = appState.profile.targetKcal + (appState.profile.includeBurn ? burn : 0);
+    const dietPct = budget > 0 ? Math.min(100, Math.round((dietSum.kcal / budget) * 100)) : 0;
+    const innerCirc = 2 * Math.PI * 36;
+    document.getElementById('ring-diet').style.strokeDashoffset = innerCirc * (1 - dietPct / 100);
+
     const stats = calculateCoreStats();
     document.getElementById('stat-streak').textContent = stats.currentStreak;
     document.getElementById('stat-week').textContent = stats.weekTrainedDays;
+    document.getElementById('stat-burn').textContent = burn;
 
-    // 渲染任务列表
     const listEl = document.getElementById('today-task-list');
-    if (rec.tasks.length === 0) {
-        listEl.innerHTML = '<div class="card" style="text-align:center;color:var(--text-secondary);padding:28px;">暂无训练项目，点击右上角「添加训练」开始吧</div>';
-    } else {
-        listEl.innerHTML = rec.tasks.map(task => renderTaskCard(task)).join('');
-    }
+    listEl.innerHTML = rec.tasks.length === 0
+        ? '<div class="card" style="text-align:center;color:var(--text-secondary);padding:24px;">暂无训练项，可从上方「训练计划库」一键导入</div>'
+        : rec.tasks.map(renderTaskCard).join('');
 
-    // 渲染轻量记录
     document.getElementById('input-weight').value = rec.weight || '';
     document.getElementById('input-note').value = rec.note || '';
 }
@@ -1558,133 +1950,606 @@ function renderToday() {
 function renderTaskCard(task) {
     const done = isTaskCompleted(task);
     const iconSvg = ICONS[task.icon] || ICONS.bolt;
-    let metaText = '';
-    let controlsHtml = '';
+    let metaText = '', controlsHtml = '';
 
     if (task.type === 'timer') {
-        metaText = done ? `已完成 · ${task.target} 分钟` : `目标 ${task.target} 分钟 · 点击开启计时`;
-        controlsHtml = `
-            <div class="task-controls" style="display:flex;gap:8px;">
-                <button class="btn btn-secondary btn-sm" style="flex:1;color:var(--accent-cyan);" onclick="openTimerModal('${task.id}')">打开计时器</button>
-                <button class="btn btn-secondary btn-sm" onclick="toggleTaskComplete('${task.id}')">${done ? '取消完成' : '直接打卡'}</button>
-            </div>
-        `;
+        metaText = done ? `已完成 · ${task.target} 分钟` : `目标 ${task.target} 分钟 · 点击计时`;
+        controlsHtml = `<div class="task-controls" style="display:flex;gap:8px;">
+            <button class="btn btn-blue btn-xs" style="flex:1;" onclick="openTimerModal('${task.id}')">打开计时器</button>
+            <button class="btn btn-secondary btn-xs" onclick="toggleTaskComplete('${task.id}')">${done ? '取消完成' : '直接打卡'}</button>
+        </div>`;
     } else if (task.type === 'counter') {
         const val = Number(task.value) || 0;
         const pct = Math.min(100, Math.round((val / task.target) * 100));
         metaText = `进度 ${val} / ${task.target} 次 (${pct}%)`;
-        controlsHtml = `
-            <div class="task-controls">
-                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
-                <div class="counter-actions">
-                    <button class="btn btn-secondary btn-sm" onclick="addCounter('${task.id}', 20)">+20</button>
-                    <button class="btn btn-secondary btn-sm" onclick="addCounter('${task.id}', 25)">+25</button>
-                    <button class="btn btn-secondary btn-sm" style="color:var(--text-secondary);" onclick="resetCounter('${task.id}')">重置</button>
-                </div>
+        controlsHtml = `<div class="task-controls">
+            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+            <div class="counter-actions">
+                <button class="btn btn-secondary btn-xs" onclick="addCounter('${task.id}', 20)">+20</button>
+                <button class="btn btn-secondary btn-xs" onclick="addCounter('${task.id}', 25)">+25</button>
+                <button class="btn btn-secondary btn-xs" style="color:var(--text-secondary);" onclick="resetCounter('${task.id}')">重置</button>
             </div>
-        `;
+        </div>`;
     } else if (task.type === 'sets') {
         const val = Number(task.value) || 0;
         metaText = `已完成 ${val} / ${task.target} 组`;
         let dots = '';
-        for (let i = 1; i <= task.target; i++) {
-            const lit = i <= val ? 'lit' : '';
-            dots += `<button class="set-dot ${lit}" onclick="toggleSetDot('${task.id}', ${i})">${i}</button>`;
+        for (let i = 1; i <= Math.min(12, task.target); i++) {
+            dots += `<button class="set-dot ${i <= val ? 'lit' : ''}" onclick="toggleSetDot('${task.id}', ${i})">${i}</button>`;
         }
         controlsHtml = `<div class="task-controls"><div class="sets-row">${dots}</div></div>`;
     } else {
-        metaText = done ? '已完成今日放松' : '点击右侧圆圈打卡';
+        metaText = done ? '已完成今日项目' : '点击右侧圆圈打卡';
     }
 
-    const badge = task.todayOnly ? '<span class="task-badge">今日</span>' : '';
-
-    return `
-        <div class="task-card ${done ? 'completed' : ''}">
-            <div class="task-top">
-                <div class="task-icon-box">${iconSvg}</div>
-                <div class="task-info">
-                    <div class="task-name">${escapeHtml(task.name)} ${badge}</div>
-                    <div class="task-meta">${metaText}</div>
-                </div>
-                <button class="check-circle ${done ? 'checked' : ''}" onclick="toggleTaskComplete('${task.id}')" aria-label="打卡">
-                    ${ICONS.check}
-                </button>
+    const kcalBadge = task.kcal ? `<span class="kcal-tag">约 ${task.kcal} kcal</span>` : '';
+    return `<div class="task-card ${done ? 'completed' : ''}">
+        <div class="task-top">
+            <div class="task-icon-box">${iconSvg}</div>
+            <div class="task-info">
+                <div class="task-name">${escapeHtml(task.name)} ${kcalBadge}</div>
+                <div class="task-meta">${metaText}</div>
             </div>
-            ${controlsHtml}
+            <button class="check-circle ${done ? 'checked' : ''}" onclick="toggleTaskComplete('${task.id}')">${ICONS.check}</button>
         </div>
-    `;
+        ${controlsHtml}
+    </div>`;
 }
 
 function getTodayTask(id) {
     const rec = appState.records[getTodayStr()];
     return rec ? rec.tasks.find(t => t.id === id) : null;
 }
-
 function toggleTaskComplete(id) {
-    const task = getTodayTask(id);
-    if (!task) return;
-    if (task.type === 'checkbox' || task.type === 'timer') {
-        task.completed = !task.completed;
-    } else {
-        task.value = isTaskCompleted(task) ? 0 : task.target;
-    }
-    saveState();
-    renderToday();
-    if (isTaskCompleted(task)) showToast(`已完成「${task.name}」`);
+    const t = getTodayTask(id);
+    if (!t) return;
+    if (t.type === 'checkbox' || t.type === 'timer') t.completed = !t.completed;
+    else t.value = isTaskCompleted(t) ? 0 : t.target;
+    saveState(); renderToday();
+    if (isTaskCompleted(t)) showToast(`已完成「${t.name}」 +${t.kcal || 0} kcal消耗`);
 }
-
 function addCounter(id, delta) {
-    const task = getTodayTask(id);
-    if (!task) return;
-    task.value = (Number(task.value) || 0) + delta;
-    saveState();
-    renderToday();
-    if (task.value >= task.target) showToast(`目标达成！「${task.name}」已完成`);
+    const t = getTodayTask(id);
+    if (!t) return;
+    t.value = (Number(t.value) || 0) + delta;
+    saveState(); renderToday();
+    if (t.value >= t.target) showToast(`目标达成！「${t.name}」已完成`);
 }
-
 function resetCounter(id) {
-    const task = getTodayTask(id);
-    if (!task) return;
-    task.value = 0;
-    saveState();
-    renderToday();
+    const t = getTodayTask(id);
+    if (!t) return;
+    t.value = 0; saveState(); renderToday();
 }
-
-function toggleSetDot(id, setNum) {
-    const task = getTodayTask(id);
-    if (!task) return;
-    task.value = (task.value === setNum) ? setNum - 1 : setNum;
-    saveState();
-    renderToday();
-    if (task.value >= task.target) showToast(`全部 ${task.target} 组已完成！`);
+function toggleSetDot(id, n) {
+    const t = getTodayTask(id);
+    if (!t) return;
+    t.value = (t.value === n) ? n - 1 : n;
+    saveState(); renderToday();
 }
-
 function saveTodayLog() {
     const rec = appState.records[getTodayStr()];
     if (!rec) return;
     rec.weight = document.getElementById('input-weight').value.trim();
     rec.note = document.getElementById('input-note').value.trim();
+    if (rec.weight && !isNaN(parseFloat(rec.weight))) {
+        appState.profile.weight = parseFloat(rec.weight);
+    }
     saveState();
 }
 
-/* ==================== 三段式计时器弹窗 ==================== */
+/* ==================== 训练计划库 & 智能文本导入 ==================== */
+function openPlanLibraryModal() {
+    switchPlanModalTab('lib');
+    const libEl = document.getElementById('plan-tab-lib');
+    libEl.innerHTML = PRESET_PLANS.map(p => `
+        <div class="card" style="background:var(--bg-card-elevated);padding:14px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong style="font-size:15px;">${p.name}</strong>
+                <span class="pill-badge" style="background:var(--accent-green-dim);color:var(--accent-green);">${p.tag}</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">
+                约 ${p.duration} · 预计消耗 ${p.kcal} kcal · 共 ${p.tasks.length} 项
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;line-height:1.5;">
+                ${p.tasks.map(t => t.name).join(' · ')}
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button class="btn btn-secondary btn-xs" style="background:var(--bg-card);" onclick="applyPresetPlan('${p.id}', false)">应用到今日</button>
+                <button class="btn btn-primary btn-xs" onclick="applyPresetPlan('${p.id}', true)">设为每日默认</button>
+            </div>
+        </div>
+    `).join('');
+    openModal('modal-plans');
+}
+
+function switchPlanModalTab(tab) {
+    document.getElementById('seg-plan-lib').classList.toggle('active', tab === 'lib');
+    document.getElementById('seg-plan-imp').classList.toggle('active', tab === 'imp');
+    document.getElementById('plan-tab-lib').style.display = tab === 'lib' ? 'block' : 'none';
+    document.getElementById('plan-tab-imp').style.display = tab === 'imp' ? 'block' : 'none';
+}
+
+function applyPresetPlan(planId, asDefault) {
+    const plan = PRESET_PLANS.find(p => p.id === planId);
+    if (!plan) return;
+    const cloned = JSON.parse(JSON.stringify(plan.tasks));
+    if (asDefault) {
+        appState.templates = cloned;
+        appState.records[getTodayStr()].tasks = cloned.map(t => createTaskInstance(t, false));
+    } else {
+        appState.records[getTodayStr()].tasks = cloned.map(t => createTaskInstance(t, true));
+    }
+    saveState();
+    closeModal('modal-plans');
+    renderToday();
+    renderSettings();
+    showToast(asDefault ? `已将「${plan.name}」设为默认计划` : `已应用「${plan.name}」到今日`);
+}
+
+function parseTextPlan(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return [];
+    // 尝试 JSON 解析
+    if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        try {
+            const obj = JSON.parse(trimmed);
+            const arr = Array.isArray(obj) ? obj : (obj.tasks || obj.templates || []);
+            if (Array.isArray(arr) && arr.length > 0) {
+                return arr.map((item, idx) => ({
+                    id: 'imp_' + Date.now() + '_' + idx,
+                    name: item.name || '训练项',
+                    icon: item.icon || 'bolt',
+                    type: item.type || 'checkbox',
+                    target: Number(item.target) || 1,
+                    kcal: Number(item.kcal) || 60
+                }));
+            }
+        } catch (e) {}
+    }
+    // 纯文本智能解析
+    return trimmed.split(/\r?\n/).map(line => line.replace(/^[\d\.\-\*\•\s]+/, '').trim()).filter(Boolean).map((line, idx) => {
+        let type = 'checkbox', target = 1, icon = 'bolt', kcal = 50;
+        const minMatch = line.match(/(\d+)\s*(分钟|min|分)/i);
+        const setMatch = line.match(/(\d+)\s*(组|sets?)/i);
+        const repMatch = line.match(/(\d+)\s*(个|次|下|reps?)/i);
+
+        if (minMatch) {
+            type = 'timer'; target = parseInt(minMatch[1], 10); icon = 'run'; kcal = Math.round(target * 7);
+        } else if (setMatch) {
+            type = 'sets'; target = parseInt(setMatch[1], 10); icon = 'back'; kcal = target * 20;
+        } else if (repMatch) {
+            type = 'counter'; target = parseInt(repMatch[1], 10); icon = 'muscle'; kcal = Math.max(30, Math.round(target * 0.7));
+        } else if (/拉伸|放松|瑜伽/.test(line)) {
+            icon = 'stretch'; kcal = 25;
+        }
+        const cleanName = line.replace(/\d+\s*(分钟|min|分|组|sets?|个|次|下|reps?)/gi, '').trim() || line;
+        return { id: 'imp_' + Date.now() + '_' + idx, name: cleanName, icon, type, target, kcal };
+    });
+}
+
+function previewImportedPlan() {
+    const raw = document.getElementById('plan-import-text').value;
+    parsedImportTasks = parseTextPlan(raw);
+    const box = document.getElementById('plan-import-preview');
+    if (parsedImportTasks.length === 0) {
+        box.innerHTML = '';
+        return;
+    }
+    const typeMap = { timer:'计时', counter:'计数', sets:'分组', checkbox:'勾选' };
+    box.innerHTML = `<div style="font-size:12px;color:var(--accent-green);font-weight:700;margin-bottom:6px;">智能识别预览 (${parsedImportTasks.length} 项)：</div>` +
+        parsedImportTasks.map(t => `<div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 10px;background:var(--bg-card-elevated);border-radius:8px;margin-bottom:4px;">
+            <span>${escapeHtml(t.name)}</span>
+            <span style="color:var(--text-secondary);">${typeMap[t.type]} · 目标 ${t.target} · ~${t.kcal}kcal</span>
+        </div>`).join('');
+}
+
+function applyImportedPlan(asDefault) {
+    if (parsedImportTasks.length === 0) {
+        showToast('请先粘贴训练计划文本');
+        return;
+    }
+    if (asDefault) {
+        appState.templates = parsedImportTasks;
+        appState.records[getTodayStr()].tasks = parsedImportTasks.map(t => createTaskInstance(t, false));
+    } else {
+        appState.records[getTodayStr()].tasks = parsedImportTasks.map(t => createTaskInstance(t, true));
+    }
+    saveState();
+    closeModal('modal-plans');
+    document.getElementById('plan-import-text').value = '';
+    document.getElementById('plan-import-preview').innerHTML = '';
+    renderToday();
+    renderSettings();
+    showToast(asDefault ? '已导入并设为每日默认计划' : '已导入到今日训练清单');
+}
+
+/* ==================== TAB 2: 饮食与热量管理 ==================== */
+function renderDiet() {
+    ensureTodayRecord();
+    const today = getTodayStr();
+    const pf = appState.profile;
+    const sum = getDayDietSummary(today);
+    const burn = getDayWorkoutBurn(today);
+    const goalNames = { cut: '减脂', maintain: '维持', bulk: '增肌' };
+
+    document.getElementById('diet-goal-badge').textContent = `${goalNames[pf.goal]} · ${pf.targetKcal} kcal ›`;
+    document.getElementById('burn-toggle-switch').classList.toggle('on', !!pf.includeBurn);
+
+    const effectiveBudget = pf.targetKcal + (pf.includeBurn ? burn : 0);
+    const remain = Math.round(effectiveBudget - sum.kcal);
+
+    const lblEl = document.getElementById('cal-remain-label');
+    const numEl = document.getElementById('cal-remain-num');
+    const barEl = document.getElementById('diet-cal-bar');
+
+    if (remain >= 0) {
+        lblEl.textContent = '今日还能吃';
+        numEl.style.color = 'var(--accent-green)';
+        numEl.innerHTML = `${remain} <span style="font-size:16px;font-weight:700;">大卡</span>`;
+        barEl.style.background = 'var(--accent-green)';
+    } else {
+        lblEl.textContent = '今日已超出预算';
+        numEl.style.color = 'var(--accent-red)';
+        numEl.innerHTML = `${Math.abs(remain)} <span style="font-size:16px;font-weight:700;">大卡</span>`;
+        barEl.style.background = 'var(--accent-red)';
+    }
+    const pct = effectiveBudget > 0 ? Math.min(100, Math.round((sum.kcal / effectiveBudget) * 100)) : 0;
+    barEl.style.width = `${pct}%`;
+
+    document.getElementById('f-target').textContent = pf.targetKcal;
+    document.getElementById('f-eaten').textContent = Math.round(sum.kcal);
+    document.getElementById('f-burn').textContent = pf.includeBurn ? `+${burn}` : '不计入';
+
+    // 三大营养素
+    document.getElementById('macro-p-txt').textContent = `${Math.round(sum.p)}/${pf.proteinTarget}g`;
+    document.getElementById('macro-c-txt').textContent = `${Math.round(sum.c)}/${pf.carbsTarget}g`;
+    document.getElementById('macro-f-txt').textContent = `${Math.round(sum.f)}/${pf.fatTarget}g`;
+    document.getElementById('macro-p-bar').style.width = `${Math.min(100, Math.round((sum.p / pf.proteinTarget) * 100))}%`;
+    document.getElementById('macro-c-bar').style.width = `${Math.min(100, Math.round((sum.c / pf.carbsTarget) * 100))}%`;
+    document.getElementById('macro-f-bar').style.width = `${Math.min(100, Math.round((sum.f / pf.fatTarget) * 100))}%`;
+
+    renderSmartFoodAdvice(remain);
+    renderDailyRecipes();
+    renderDietMealsList();
+}
+
+function toggleIncludeBurn() {
+    appState.profile.includeBurn = !appState.profile.includeBurn;
+    saveState();
+    renderDiet();
+}
+
+function renderSmartFoodAdvice(remain) {
+    const descEl = document.getElementById('smart-rec-desc');
+    const gridEl = document.getElementById('smart-rec-grid');
+    let recs = [];
+
+    if (remain > 600) {
+        descEl.textContent = `剩余额度充足（${remain} 大卡），推荐安排一顿蛋白质与优质碳水均衡的正餐：`;
+        recs = [
+            { name:'鸡胸肉糙米饭套餐', kcal:420, p:42, c:45, f:6, meal:'lunch' },
+            { name:'轻食鸡胸肉沙拉', kcal:360, p:32, c:30, f:11, meal:'lunch' },
+            { name:'三文鱼配荞麦面', kcal:392, p:29, c:43, f:12, meal:'dinner' },
+            { name:'瘦牛肉配蒸红薯', kcal:287, p:28, c:31, f:5, meal:'dinner' }
+        ];
+    } else if (remain >= 250) {
+        descEl.textContent = `剩余 ${remain} 大卡，适合来一份高蛋白轻食或清爽晚餐，饱腹不易胖：`;
+        recs = [
+            { name:'水煮虾仁 + 西兰花', kcal:144, p:25, c:11, f:1, meal:'dinner' },
+            { name:'鸡胸肉 + 番茄', kcal:160, p:26, c:7, f:3, meal:'dinner' },
+            { name:'全麦面包2片 + 煎蛋', kcal:311, p:14, c:35, f:13, meal:'breakfast' },
+            { name:'巴沙鱼 + 蒸紫薯', kcal:213, p:19, c:29, f:2, meal:'dinner' }
+        ];
+    } else if (remain >= 80) {
+        descEl.textContent = `剩余 ${remain} 大卡，适合选择低卡高蛋白或低糖水果作为加餐：`;
+        recs = [
+            { name:'乳清蛋白粉 1勺', kcal:120, p:24, c:2.5, f:1.5, meal:'snack' },
+            { name:'水煮鸡蛋 1个', kcal:72, p:6.3, c:0.6, f:4.8, meal:'snack' },
+            { name:'无糖希腊酸奶 100g', kcal:72, p:8.5, c:4.8, f:2, meal:'snack' },
+            { name:'苹果 1个', kcal:104, p:0.6, c:27.6, f:0.4, meal:'snack' }
+        ];
+    } else {
+        descEl.textContent = remain >= 0
+            ? `今日热量额度即将用完（仅剩 ${remain} 大卡），如果有点饿建议选择零卡或极低卡食物：`
+            : `今日热量已略微超出，不必焦虑！多喝温水，若实在嘴馋可选以下极低卡食物：`;
+        recs = [
+            { name:'冰美式咖啡(无糖)', kcal:15, p:0.5, c:2, f:0.2, meal:'snack' },
+            { name:'无糖乌龙茶', kcal:0, p:0, c:0, f:0, meal:'snack' },
+            { name:'黄瓜 1根', kcal:32, p:1.4, c:6.2, f:0.2, meal:'snack' },
+            { name:'圣女果 10颗', kcal:33, p:1.5, c:7, f:0.3, meal:'snack' }
+        ];
+    }
+
+    gridEl.innerHTML = recs.map((r, i) => `
+        <div class="rec-item">
+            <div>
+                <div class="rec-name">${r.name}</div>
+                <div class="rec-meta">${r.kcal} 大卡 · 蛋白 ${r.p}g</div>
+            </div>
+            <button class="btn btn-secondary btn-xs" style="background:var(--bg-card);color:var(--accent-green);" onclick='quickAddMealObj(${JSON.stringify(r)})'>+ 一键记入</button>
+        </div>
+    `).join('');
+}
+
+function quickAddMealObj(r) {
+    const rec = appState.records[getTodayStr()];
+    rec.meals.push({
+        id: 'm_' + Date.now(), mealType: r.meal || 'snack',
+        name: r.name, portion: 1, unit: '推荐份',
+        kcal: r.kcal, p: r.p, c: r.c, f: r.f
+    });
+    saveState();
+    renderDiet();
+    showToast(`已记入「${r.name}」`);
+}
+
+function setRecipeGoal(goal) {
+    activeRecipeGoal = goal;
+    const chips = document.querySelectorAll('#recipe-goal-chips .chip');
+    const order = ['cut', 'maintain', 'bulk'];
+    chips.forEach((c, idx) => c.classList.toggle('active', order[idx] === goal));
+    renderDailyRecipes();
+}
+
+function renderDailyRecipes() {
+    const list = DAILY_RECIPES[activeRecipeGoal] || DAILY_RECIPES.cut;
+    document.getElementById('daily-recipe-list').innerHTML = list.map(r => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-subtle);gap:10px;">
+            <div>
+                <div style="font-size:14px;font-weight:700;">${r.title} <span style="color:var(--accent-orange);font-size:12px;">${r.kcal} kcal</span></div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${r.desc}</div>
+            </div>
+            <button class="btn btn-secondary btn-xs" style="flex-shrink:0;" onclick='quickAddMealObj(${JSON.stringify({name:r.title, kcal:r.kcal, p:r.p, c:r.c, f:r.f, meal:r.mealType})})'>+ 记入</button>
+        </div>
+    `).join('');
+}
+
+function renderDietMealsList() {
+    const rec = appState.records[getTodayStr()];
+    const meals = rec.meals || [];
+    document.getElementById('diet-total-count').textContent = `${meals.length} 项`;
+
+    const groups = [
+        { key: 'breakfast', label: '早餐' },
+        { key: 'lunch', label: '午餐' },
+        { key: 'dinner', label: '晚餐' },
+        { key: 'snack', label: '加餐 / 零食' }
+    ];
+
+    document.getElementById('diet-meals-container').innerHTML = groups.map(g => {
+        const items = meals.filter(m => m.mealType === g.key);
+        const subKcal = Math.round(items.reduce((s, m) => s + (Number(m.kcal) || 0), 0));
+        const itemsHtml = items.length === 0
+            ? `<div style="font-size:12px;color:var(--text-tertiary);padding:6px 0;">暂未记录</div>`
+            : items.map(m => `
+                <div class="meal-item-row">
+                    <div style="min-width:0;">
+                        <div class="meal-item-name">${escapeHtml(m.name)}</div>
+                        <div class="meal-item-sub">${m.portion}份 (${escapeHtml(m.unit)}) · 蛋${Math.round(m.p)}g 碳${Math.round(m.c)}g 脂${Math.round(m.f)}g</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span class="meal-item-kcal">${Math.round(m.kcal)} kcal</span>
+                        <button class="icon-btn" style="width:24px;height:24px;font-size:11px;" onclick="deleteMealItem('${m.id}')">✕</button>
+                    </div>
+                </div>
+            `).join('');
+
+        return `<div class="card">
+            <div class="meal-card-header">
+                <div class="card-title">${g.label} <span style="font-size:13px;color:var(--text-secondary);font-weight:600;">${subKcal} kcal</span></div>
+                <button class="btn btn-secondary btn-xs" onclick="openFoodPickerModal('${g.key}')">+ 记录</button>
+            </div>
+            ${itemsHtml}
+        </div>`;
+    }).join('');
+}
+
+function deleteMealItem(id) {
+    const rec = appState.records[getTodayStr()];
+    rec.meals = rec.meals.filter(m => m.id !== id);
+    saveState();
+    renderDiet();
+    showToast('已删除该条饮食记录');
+}
+
+/* ==================== 食物选择弹窗 ==================== */
+function openFoodPickerModal(mealType) {
+    document.getElementById('food-meal-type').value = mealType || 'lunch';
+    document.getElementById('food-search-input').value = '';
+    selectedFoodCat = '全部';
+    switchFoodModalTab('lib');
+    renderFoodCats();
+    renderFoodLibrary();
+    openModal('modal-food');
+}
+
+function switchFoodModalTab(tab) {
+    document.getElementById('seg-food-lib').classList.toggle('active', tab === 'lib');
+    document.getElementById('seg-food-custom').classList.toggle('active', tab === 'custom');
+    document.getElementById('food-tab-lib').style.display = tab === 'lib' ? 'block' : 'none';
+    document.getElementById('food-tab-custom').style.display = tab === 'custom' ? 'block' : 'none';
+    document.getElementById('food-portion-panel').style.display = 'none';
+}
+
+function renderFoodCats() {
+    const cats = ['全部', '主食碳水', '优质蛋白', '蔬菜水果', '饮品外食'];
+    document.getElementById('food-cat-chips').innerHTML = cats.map(c =>
+        `<button class="chip ${selectedFoodCat === c ? 'active' : ''}" onclick="selectFoodCat('${c}')">${c}</button>`
+    ).join('');
+}
+function selectFoodCat(c) {
+    selectedFoodCat = c;
+    renderFoodCats();
+    renderFoodLibrary();
+}
+
+function renderFoodLibrary() {
+    const q = document.getElementById('food-search-input').value.trim().toLowerCase();
+    const filtered = FOOD_DB.filter(f => {
+        const matchCat = selectedFoodCat === '全部' || f.cat === selectedFoodCat;
+        const matchQ = !q || f.name.toLowerCase().includes(q) || f.cat.includes(q);
+        return matchCat && matchQ;
+    });
+
+    const box = document.getElementById('food-list-box');
+    if (filtered.length === 0) {
+        box.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-secondary);font-size:13px;">未找到该食物，可切换到「自定义快速录入」手动记录</div>';
+        return;
+    }
+    box.innerHTML = filtered.map(f => `
+        <div class="food-row" onclick="selectFoodForPortion('${f.id}')">
+            <div>
+                <div style="font-size:14px;font-weight:700;">${f.name}</div>
+                <div style="font-size:11px;color:var(--text-secondary);">${f.unit} · 蛋${f.p}g 碳${f.c}g 脂${f.f}g</div>
+            </div>
+            <div style="font-size:14px;font-weight:800;color:var(--accent-green);">${f.kcal} <small style="font-size:11px;font-weight:500;">kcal</small></div>
+        </div>
+    `).join('');
+}
+
+function selectFoodForPortion(foodId) {
+    activeFoodItem = FOOD_DB.find(f => f.id === foodId);
+    if (!activeFoodItem) return;
+    document.getElementById('food-tab-lib').style.display = 'none';
+    document.getElementById('food-portion-panel').style.display = 'block';
+    document.getElementById('fp-name').textContent = activeFoodItem.name;
+    document.getElementById('fp-unit').textContent = `标准份量：${activeFoodItem.unit}`;
+    document.getElementById('fp-custom-qty').value = 1;
+    updatePortionPreview();
+}
+
+function setPortion(qty) {
+    document.getElementById('fp-custom-qty').value = qty;
+    updatePortionPreview();
+}
+
+function updatePortionPreview() {
+    if (!activeFoodItem) return;
+    const qty = Math.max(0.1, parseFloat(document.getElementById('fp-custom-qty').value) || 1);
+    document.getElementById('fp-kcal').textContent = `${Math.round(activeFoodItem.kcal * qty)} 大卡`;
+    document.getElementById('fp-macros').textContent = `蛋白质 ${(activeFoodItem.p * qty).toFixed(1)}g · 碳水 ${(activeFoodItem.c * qty).toFixed(1)}g · 脂肪 ${(activeFoodItem.f * qty).toFixed(1)}g`;
+}
+
+function cancelPortionSelect() {
+    document.getElementById('food-portion-panel').style.display = 'none';
+    document.getElementById('food-tab-lib').style.display = 'block';
+}
+
+function confirmAddFood() {
+    if (!activeFoodItem) return;
+    const qty = Math.max(0.1, parseFloat(document.getElementById('fp-custom-qty').value) || 1);
+    const mealType = document.getElementById('food-meal-type').value;
+    appState.records[getTodayStr()].meals.push({
+        id: 'm_' + Date.now(), mealType,
+        name: activeFoodItem.name, portion: qty, unit: activeFoodItem.unit,
+        kcal: Math.round(activeFoodItem.kcal * qty),
+        p: +(activeFoodItem.p * qty).toFixed(1),
+        c: +(activeFoodItem.c * qty).toFixed(1),
+        f: +(activeFoodItem.f * qty).toFixed(1)
+    });
+    saveState();
+    closeModal('modal-food');
+    renderDiet();
+    showToast(`已记录「${activeFoodItem.name}」`);
+}
+
+function saveCustomFood() {
+    const name = document.getElementById('cf-name').value.trim();
+    const kcal = parseFloat(document.getElementById('cf-kcal').value);
+    if (!name || isNaN(kcal) || kcal < 0) {
+        showToast('请输入食物名称和有效热量');
+        return;
+    }
+    const p = parseFloat(document.getElementById('cf-p').value) || 0;
+    const c = parseFloat(document.getElementById('cf-c').value) || 0;
+    const f = parseFloat(document.getElementById('cf-f').value) || 0;
+    const mealType = document.getElementById('food-meal-type').value;
+
+    appState.records[getTodayStr()].meals.push({
+        id: 'm_' + Date.now(), mealType,
+        name, portion: 1, unit: '自定义', kcal: Math.round(kcal), p, c, f
+    });
+    saveState();
+    document.getElementById('cf-name').value = '';
+    document.getElementById('cf-kcal').value = '';
+    document.getElementById('cf-p').value = '';
+    document.getElementById('cf-c').value = '';
+    document.getElementById('cf-f').value = '';
+    closeModal('modal-food');
+    renderDiet();
+    showToast(`已添加「${name}」`);
+}
+
+/* ==================== BMR / TDEE 身体档案弹窗 ==================== */
+function openProfileModal() {
+    const pf = appState.profile;
+    document.getElementById('pf-gender').value = pf.gender;
+    document.getElementById('pf-age').value = pf.age;
+    document.getElementById('pf-height').value = pf.height;
+    document.getElementById('pf-weight').value = pf.weight;
+    document.getElementById('pf-activity').value = String(pf.activity);
+    document.getElementById('pf-goal').value = pf.goal;
+    recalcTDEE(false);
+    document.getElementById('pf-target-kcal').value = pf.targetKcal;
+    openModal('modal-profile');
+}
+
+function recalcTDEE(syncInput = true) {
+    const gender = document.getElementById('pf-gender').value;
+    const age = parseFloat(document.getElementById('pf-age').value) || 26;
+    const height = parseFloat(document.getElementById('pf-height').value) || 175;
+    const weight = parseFloat(document.getElementById('pf-weight').value) || 70;
+    const act = parseFloat(document.getElementById('pf-activity').value) || 1.375;
+    const goal = document.getElementById('pf-goal').value;
+
+    // Mifflin-St Jeor 公式
+    const bmr = Math.round(10 * weight + 6.25 * height - 5 * age + (gender === 'male' ? 5 : -161));
+    const tdee = Math.round(bmr * act);
+    let rec = tdee;
+    if (goal === 'cut') rec = Math.max(1200, tdee - 400);
+    if (goal === 'bulk') rec = tdee + 300;
+
+    document.getElementById('calc-bmr').textContent = `${bmr} kcal`;
+    document.getElementById('calc-tdee').textContent = `${tdee} kcal`;
+    document.getElementById('calc-rec-kcal').textContent = `${rec} kcal`;
+    if (syncInput) document.getElementById('pf-target-kcal').value = rec;
+}
+
+function saveProfileForm() {
+    const pf = appState.profile;
+    pf.gender = document.getElementById('pf-gender').value;
+    pf.age = parseInt(document.getElementById('pf-age').value, 10) || 26;
+    pf.height = parseFloat(document.getElementById('pf-height').value) || 175;
+    pf.weight = parseFloat(document.getElementById('pf-weight').value) || 70;
+    pf.activity = parseFloat(document.getElementById('pf-activity').value) || 1.375;
+    pf.goal = document.getElementById('pf-goal').value;
+    pf.targetKcal = Math.max(1000, parseInt(document.getElementById('pf-target-kcal').value, 10) || 1800);
+
+    // 自动分配三大营养素比例 (蛋白30% / 碳水45% / 脂肪25%)
+    pf.proteinTarget = Math.round((pf.targetKcal * 0.30) / 4);
+    pf.carbsTarget = Math.round((pf.targetKcal * 0.45) / 4);
+    pf.fatTarget = Math.round((pf.targetKcal * 0.25) / 9);
+
+    saveState();
+    closeModal('modal-profile');
+    renderToday();
+    renderDiet();
+    renderSettings();
+    showToast(`已更新热量目标为 ${pf.targetKcal} kcal`);
+}
+
+/* ==================== 计时器逻辑 ==================== */
 function openTimerModal(taskId) {
     const task = getTodayTask(taskId);
     if (!task) return;
     stopTimerInterval();
-
     timerState.taskId = taskId;
-    timerState.stages = (task.stages && task.stages.length > 0)
-        ? task.stages
-        : [{ name: '专注训练', mins: task.target || 30 }];
-    timerState.stageIndex = 0;
+    timerState.stages = (task.stages && task.stages.length > 0) ? task.stages : [{ name: '专注训练', mins: task.target || 20 }];
     loadTimerStage(0);
-
     document.getElementById('timer-modal-title').textContent = task.name;
     document.getElementById('timer-total-hint').textContent = `总计 ${task.target} 分钟`;
     openModal('modal-timer');
 }
-
 function loadTimerStage(idx) {
     stopTimerInterval();
     timerState.stageIndex = idx;
@@ -1693,283 +2558,165 @@ function loadTimerStage(idx) {
     timerState.remainingSec = timerState.totalStageSec;
     updateTimerUI();
 }
-
 function updateTimerUI() {
     const st = timerState.stages[timerState.stageIndex];
-    const mins = String(Math.floor(timerState.remainingSec / 60)).padStart(2, '0');
-    const secs = String(timerState.remainingSec % 60).padStart(2, '0');
-
+    const m = String(Math.floor(timerState.remainingSec / 60)).padStart(2, '0');
+    const s = String(timerState.remainingSec % 60).padStart(2, '0');
     document.getElementById('timer-stage-name').textContent = `阶段 ${timerState.stageIndex + 1}/${timerState.stages.length} · ${st.name}`;
-    document.getElementById('timer-countdown').textContent = `${mins}:${secs}`;
+    document.getElementById('timer-countdown').textContent = `${m}:${s}`;
     document.getElementById('btn-timer-toggle').textContent = timerState.running ? '暂停计时' : '开始计时';
 
-    const circ = 2 * Math.PI * 92;
-    const progress = timerState.remainingSec / timerState.totalStageSec;
-    document.getElementById('timer-ring').style.strokeDashoffset = circ * (1 - progress);
+    const circ = 2 * Math.PI * 88;
+    document.getElementById('timer-ring').style.strokeDashoffset = circ * (1 - timerState.remainingSec / timerState.totalStageSec);
 
-    const stagesEl = document.getElementById('timer-stages');
-    stagesEl.style.gridTemplateColumns = `repeat(${timerState.stages.length}, 1fr)`;
-    stagesEl.innerHTML = timerState.stages.map((s, i) => `
+    const el = document.getElementById('timer-stages');
+    el.style.gridTemplateColumns = `repeat(${timerState.stages.length}, 1fr)`;
+    el.innerHTML = timerState.stages.map((stItem, i) => `
         <div class="stage-pill ${i === timerState.stageIndex ? 'active' : ''}" onclick="loadTimerStage(${i})">
-            <strong>${escapeHtml(s.name)}</strong>
-            <span>${s.mins} 分钟</span>
+            <strong>${escapeHtml(stItem.name)}</strong><span>${stItem.mins}分钟</span>
         </div>
     `).join('');
 }
-
 function toggleTimer() {
-    if (timerState.running) {
-        stopTimerInterval();
-        updateTimerUI();
-    } else {
-        timerState.running = true;
-        updateTimerUI();
-        timerState.intervalId = setInterval(() => {
-            if (timerState.remainingSec > 0) {
-                timerState.remainingSec--;
-                updateTimerUI();
-            } else {
-                if (timerState.stageIndex < timerState.stages.length - 1) {
-                    loadTimerStage(timerState.stageIndex + 1);
-                    toggleTimer();
-                    showToast(`进入下一阶段：${timerState.stages[timerState.stageIndex].name}`);
-                } else {
-                    stopTimerInterval();
-                    finishTimerTask();
-                }
-            }
-        }, 1000);
-    }
+    if (timerState.running) { stopTimerInterval(); updateTimerUI(); return; }
+    timerState.running = true; updateTimerUI();
+    timerState.intervalId = setInterval(() => {
+        if (timerState.remainingSec > 0) { timerState.remainingSec--; updateTimerUI(); }
+        else if (timerState.stageIndex < timerState.stages.length - 1) { loadTimerStage(timerState.stageIndex + 1); toggleTimer(); }
+        else { finishTimerTask(); }
+    }, 1000);
 }
-
-function resetTimer() {
-    loadTimerStage(timerState.stageIndex);
-}
-
-function stopTimerInterval() {
-    if (timerState.intervalId) clearInterval(timerState.intervalId);
-    timerState.intervalId = null;
-    timerState.running = false;
-}
-
-function closeTimerModal() {
-    stopTimerInterval();
-    closeModal('modal-timer');
-}
-
+function resetTimer() { loadTimerStage(timerState.stageIndex); }
+function stopTimerInterval() { if (timerState.intervalId) clearInterval(timerState.intervalId); timerState.intervalId = null; timerState.running = false; }
+function closeTimerModal() { stopTimerInterval(); closeModal('modal-timer'); }
 function finishTimerTask() {
     stopTimerInterval();
-    const task = getTodayTask(timerState.taskId);
-    if (task) {
-        task.completed = true;
-        saveState();
-        renderToday();
-        showToast(`太棒了！「${task.name}」已打卡`);
-    }
+    const t = getTodayTask(timerState.taskId);
+    if (t) { t.completed = true; saveState(); renderToday(); showToast(`已完成「${t.name}」`); }
     closeModal('modal-timer');
 }
 
-/* ==================== TAB 2: 打卡记录 (热力图 + 月历 + 补卡) ==================== */
+/* ==================== TAB 3: 打卡记录 ==================== */
 function renderHistory() {
     renderHeatmap();
     renderCalendar();
     renderDayDetail(selectedHistoryDate);
 }
-
 function renderHeatmap() {
-    const grid = document.getElementById('heatmap-grid');
     const today = new Date();
-    const cells = [];
-    // 近 84 天 (12周)
+    let html = '';
     for (let i = 83; i >= 0; i--) {
-        const d = new Date(today);
-        d.setDate(today.getDate() - i);
+        const d = new Date(today); d.setDate(today.getDate() - i);
         const ds = getDateStr(d);
         const pct = getDayCompletionRate(ds);
-        let lvl = '';
-        if (pct > 0 && pct < 35) lvl = 'l1';
-        else if (pct >= 35 && pct < 70) lvl = 'l2';
-        else if (pct >= 70 && pct < 100) lvl = 'l3';
-        else if (pct >= 100) lvl = 'l4';
-        cells.push(`<div class="heat-cell ${lvl}" title="${ds}: ${pct}%" onclick="selectHistoryDate('${ds}')"></div>`);
+        const lvl = pct >= 100 ? 'l4' : pct >= 70 ? 'l3' : pct >= 35 ? 'l2' : pct > 0 ? 'l1' : '';
+        html += `<div class="heat-cell ${lvl}" title="${ds}: ${pct}%" onclick="selectHistoryDate('${ds}')"></div>`;
     }
-    grid.innerHTML = cells.join('');
+    document.getElementById('heatmap-grid').innerHTML = html;
 }
-
 function renderCalendar() {
-    const year = currentCalDate.getFullYear();
-    const month = currentCalDate.getMonth();
-    document.getElementById('cal-month-label').textContent = `${year}年 ${month + 1}月`;
-
-    const firstDay = new Date(year, month, 1).getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const y = currentCalDate.getFullYear(), m = currentCalDate.getMonth();
+    document.getElementById('cal-month-label').textContent = `${y}年 ${m + 1}月`;
+    const firstDay = new Date(y, m, 1).getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
     const todayStr = getTodayStr();
+    let html = '<div></div>'.repeat(firstDay);
 
-    let html = '';
-    for (let i = 0; i < firstDay; i++) {
-        html += '<div></div>';
-    }
     for (let day = 1; day <= daysInMonth; day++) {
-        const ds = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const pct = getDayCompletionRate(ds);
-        const isToday = ds === todayStr;
-        const isSelected = ds === selectedHistoryDate;
-        const isFuture = ds > todayStr;
-        const dotClass = pct >= 100 ? 'full' : (pct > 0 ? 'partial' : '');
+        const dietSum = getDayDietSummary(ds);
+        const burn = getDayWorkoutBurn(ds);
+        const budget = appState.profile.targetKcal + (appState.profile.includeBurn ? burn : 0);
 
-        html += `
-            <div class="cal-day ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''} ${isFuture ? 'future' : ''}" onclick="selectHistoryDate('${ds}')">
-                <span>${day}</span>
-                <span class="cal-dot ${dotClass}"></span>
-            </div>
-        `;
+        let dots = '';
+        if (pct > 0) dots += `<span class="cal-dot" style="background:${pct >= 100 ? 'var(--accent-green)' : 'var(--accent-orange)'};"></span>`;
+        if (dietSum.kcal > 0) dots += `<span class="cal-dot" style="background:${dietSum.kcal <= budget ? 'var(--accent-blue)' : 'var(--accent-red)'};"></span>`;
+
+        html += `<div class="cal-day ${ds === todayStr ? 'today' : ''} ${ds === selectedHistoryDate ? 'selected' : ''} ${ds > todayStr ? 'future' : ''}" onclick="selectHistoryDate('${ds}')">
+            <span>${day}</span><div class="cal-dots">${dots}</div>
+        </div>`;
     }
     document.getElementById('cal-days').innerHTML = html;
 }
-
-function changeMonth(delta) {
-    currentCalDate.setMonth(currentCalDate.getMonth() + delta);
-    renderCalendar();
-}
-
-function selectHistoryDate(ds) {
-    selectedHistoryDate = ds;
-    renderCalendar();
-    renderDayDetail(ds);
-}
+function changeMonth(d) { currentCalDate.setMonth(currentCalDate.getMonth() + d); renderCalendar(); }
+function selectHistoryDate(ds) { selectedHistoryDate = ds; renderCalendar(); renderDayDetail(ds); }
 
 function renderDayDetail(ds) {
-    const card = document.getElementById('day-detail-card');
     const rec = appState.records[ds];
     const pct = getDayCompletionRate(ds);
+    const dietSum = getDayDietSummary(ds);
     const isPast = ds < getTodayStr();
 
-    let bodyHtml = '';
-    if (!rec || !rec.tasks || rec.tasks.length === 0) {
-        bodyHtml = `<p style="color:var(--text-secondary);font-size:14px;margin:10px 0;">当天暂无训练记录。</p>`;
-    } else {
-        bodyHtml = rec.tasks.map(t => {
-            const done = isTaskCompleted(t);
-            return `
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle);font-size:14px;">
-                    <span>${escapeHtml(t.name)}</span>
-                    <span style="color:${done ? 'var(--accent-green)' : 'var(--text-secondary)'};font-weight:600;">
-                        ${done ? '已完成' : '未完成'}
-                    </span>
-                </div>
-            `;
-        }).join('');
-    }
+    const tasksHtml = (rec && rec.tasks && rec.tasks.length)
+        ? rec.tasks.map(t => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border-subtle);font-size:13px;">
+            <span>${escapeHtml(t.name)}</span>
+            <span style="color:${isTaskCompleted(t) ? 'var(--accent-green)' : 'var(--text-secondary)'};font-weight:600;">${isTaskCompleted(t) ? '已完成' : '未完成'}</span>
+        </div>`).join('')
+        : '<div style="font-size:13px;color:var(--text-secondary);padding:6px 0;">当天无训练记录</div>';
 
-    const extraInfo = (rec && (rec.weight || rec.note)) ? `
-        <div style="margin-top:12px;padding:10px 12px;background:var(--bg-card-elevated);border-radius:12px;font-size:13px;color:var(--text-secondary);">
-            ${rec.weight ? `<div>体重：<strong style="color:var(--text-primary);">${escapeHtml(rec.weight)} kg</strong></div>` : ''}
-            ${rec.note ? `<div style="margin-top:4px;">备注：${escapeHtml(rec.note)}</div>` : ''}
-        </div>
-    ` : '';
+    const mealsHtml = (rec && rec.meals && rec.meals.length)
+        ? `<div style="margin-top:12px;"><div style="font-size:12px;font-weight:700;color:var(--accent-blue);margin-bottom:6px;">饮食记录（共 ${Math.round(dietSum.kcal)} kcal）</div>` +
+          rec.meals.map(m => `<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;color:var(--text-secondary);"><span>${escapeHtml(m.name)} (${m.portion}份)</span><span>${Math.round(m.kcal)} kcal</span></div>`).join('') + '</div>'
+        : '';
 
-    const makeupBtn = (isPast && pct < 100) ? `
-        <button class="btn btn-primary btn-sm" onclick="makeupCheckIn('${ds}')">一键补卡</button>
-    ` : '';
-
-    card.innerHTML = `
+    const makeupBtn = (isPast && pct < 100) ? `<button class="btn btn-primary btn-xs" onclick="makeupCheckIn('${ds}')">一键补卡</button>` : '';
+    document.getElementById('day-detail-card').innerHTML = `
         <div class="card-header" style="margin-bottom:8px;">
             <div class="card-title">${ds} <span style="font-size:13px;color:var(--accent-green);">${pct}%</span></div>
             ${makeupBtn}
         </div>
-        ${bodyHtml}
-        ${extraInfo}
+        ${tasksHtml}
+        ${mealsHtml}
+        ${(rec && (rec.weight || rec.note)) ? `<div style="margin-top:10px;padding:10px;background:var(--bg-card-elevated);border-radius:10px;font-size:12px;color:var(--text-secondary);">
+            ${rec.weight ? `体重：<strong>${escapeHtml(rec.weight)} kg</strong> ` : ''}${rec.note ? `· 备注：${escapeHtml(rec.note)}` : ''}
+        </div>` : ''}
     `;
 }
-
 function makeupCheckIn(ds) {
     if (!appState.records[ds]) {
-        appState.records[ds] = {
-            tasks: appState.templates.map(t => {
-                const inst = createTaskInstance(t, false);
-                inst.completed = true;
-                inst.value = inst.target;
-                return inst;
-            }),
-            weight: '',
-            note: '已完成补卡'
-        };
+        appState.records[ds] = { tasks: appState.templates.map(t => ({ ...createTaskInstance(t, false), completed: true, value: t.target })), weight: '', note: '已补卡', meals: [] };
     } else {
-        appState.records[ds].tasks.forEach(t => {
-            t.completed = true;
-            t.value = t.target;
-        });
+        appState.records[ds].tasks.forEach(t => { t.completed = true; t.value = t.target; });
     }
-    saveState();
-    renderHistory();
-    showToast(`${ds} 补卡成功！`);
+    saveState(); renderHistory(); showToast(`${ds} 补卡成功`);
 }
 
-/* ==================== TAB 3: 数据统计与原生 SVG 图表 ==================== */
+/* ==================== TAB 4: 数据统计 & SVG 图表 ==================== */
 function calculateCoreStats() {
     const dates = Object.keys(appState.records).sort();
-    let totalDays = 0;
-    let totalTasks = 0;
+    let totalDays = 0, totalTasks = 0;
     const activeDates = new Set();
-
     dates.forEach(ds => {
         const rec = appState.records[ds];
         if (!rec || !rec.tasks) return;
         const done = rec.tasks.filter(isTaskCompleted).length;
         totalTasks += done;
-        if (done > 0) {
-            totalDays++;
-            activeDates.add(ds);
-        }
+        if (done > 0) { totalDays++; activeDates.add(ds); }
+    });
+    let currentStreak = 0, d = new Date();
+    if (!activeDates.has(getDateStr(d))) d.setDate(d.getDate() - 1);
+    while (activeDates.has(getDateStr(d))) { currentStreak++; d.setDate(d.getDate() - 1); }
+
+    let bestStreak = 0, run = 0;
+    const sorted = Array.from(activeDates).sort();
+    sorted.forEach((ds, i) => {
+        run = (i > 0 && Math.round((parseDateStr(ds) - parseDateStr(sorted[i - 1])) / 86400000) === 1) ? run + 1 : 1;
+        if (run > bestStreak) bestStreak = run;
     });
 
-    // 计算当前连击
-    let currentStreak = 0;
-    const d = new Date();
-    if (!activeDates.has(getDateStr(d))) {
-        d.setDate(d.getDate() - 1);
-    }
-    while (activeDates.has(getDateStr(d))) {
-        currentStreak++;
-        d.setDate(d.getDate() - 1);
-    }
-
-    // 计算历史最长连击
-    let bestStreak = 0;
-    let run = 0;
-    const sortedActive = Array.from(activeDates).sort();
-    for (let i = 0; i < sortedActive.length; i++) {
-        if (i === 0) {
-            run = 1;
-        } else {
-            const diff = (parseDateStr(sortedActive[i]) - parseDateStr(sortedActive[i - 1])) / 86400000;
-            run = (Math.round(diff) === 1) ? run + 1 : 1;
-        }
-        if (run > bestStreak) bestStreak = run;
-    }
-
-    // 本周已练天数 (周一至周日)
-    const now = new Date();
-    const dayOfWeek = now.getDay() || 7;
+    const now = new Date(), dow = now.getDay() || 7;
     let weekTrainedDays = 0;
-    for (let i = 0; i < dayOfWeek; i++) {
-        const wd = new Date(now);
-        wd.setDate(now.getDate() - i);
+    for (let i = 0; i < dow; i++) {
+        const wd = new Date(now); wd.setDate(now.getDate() - i);
         if (activeDates.has(getDateStr(wd))) weekTrainedDays++;
     }
 
-    // 本月完成率
-    const y = now.getFullYear();
-    const m = now.getMonth();
-    const daysSoFar = now.getDate();
     let monthSum = 0;
-    for (let day = 1; day <= daysSoFar; day++) {
-        const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        monthSum += getDayCompletionRate(ds);
+    for (let day = 1; day <= now.getDate(); day++) {
+        monthSum += getDayCompletionRate(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`);
     }
-    const monthRate = daysSoFar > 0 ? Math.round(monthSum / daysSoFar) : 0;
-
-    return { totalDays, bestStreak, currentStreak, weekTrainedDays, monthRate, totalTasks };
+    return { totalDays, bestStreak, currentStreak, weekTrainedDays, monthRate: Math.round(monthSum / now.getDate()), totalTasks };
 }
 
 function renderStats() {
@@ -1978,325 +2725,243 @@ function renderStats() {
     document.getElementById('m-best-streak').textContent = s.bestStreak;
     document.getElementById('m-month-rate').textContent = s.monthRate;
     document.getElementById('m-total-tasks').textContent = s.totalTasks;
+    document.getElementById('chart-cal-target-lbl').textContent = `目标 ${appState.profile.targetKcal} kcal`;
 
-    render7DayBarChart();
-    renderWeightLineChart();
+    render7DayWorkoutChart();
+    render7DayCalChart();
+    renderWeightChart();
 }
 
-function render7DayBarChart() {
-    const container = document.getElementById('chart-7days');
-    const today = new Date();
-    const data = [];
+function render7DayWorkoutChart() {
+    const today = new Date(), data = [];
     for (let i = 6; i >= 0; i--) {
-        const d = new Date(today);
-        d.setDate(today.getDate() - i);
-        const ds = getDateStr(d);
-        data.push({ label: `${d.getMonth() + 1}/${d.getDate()}`, val: getDayCompletionRate(ds) });
+        const d = new Date(today); d.setDate(today.getDate() - i);
+        data.push({ label: `${d.getMonth() + 1}/${d.getDate()}`, val: getDayCompletionRate(getDateStr(d)) });
     }
-
-    const w = 340, h = 160, padB = 26, padT = 20, maxH = h - padB - padT;
-    const barW = 24;
-    const gap = (w - barW * 7) / 8;
-
-    let barsSvg = '';
-    data.forEach((item, idx) => {
-        const x = gap + idx * (barW + gap);
-        const barH = Math.max(4, (item.val / 100) * maxH);
-        const y = h - padB - barH;
-        const fill = item.val > 0 ? 'var(--accent-green)' : 'var(--bg-card-elevated)';
-        barsSvg += `
-            <rect x="${x}" y="${padT}" width="${barW}" height="${maxH}" rx="8" fill="var(--bg-card-elevated)" opacity="0.5"></rect>
-            <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="8" fill="${fill}"></rect>
-            <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" fill="var(--text-secondary)" font-size="10" font-weight="700">${item.val}%</text>
-            <text x="${x + barW / 2}" y="${h - 6}" text-anchor="middle" fill="var(--text-secondary)" font-size="10">${item.label}</text>
-        `;
-    });
-
-    container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">${barsSvg}</svg>`;
+    const w = 340, h = 150, padB = 24, padT = 20, maxH = h - padB - padT, barW = 24, gap = (w - barW * 7) / 8;
+    const svg = data.map((item, i) => {
+        const x = gap + i * (barW + gap), barH = Math.max(4, (item.val / 100) * maxH), y = h - padB - barH;
+        return `<rect x="${x}" y="${padT}" width="${barW}" height="${maxH}" rx="7" fill="var(--bg-card-elevated)" opacity="0.5"></rect>
+            <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="7" fill="${item.val > 0 ? 'var(--accent-green)' : 'var(--bg-card-elevated)'}"></rect>
+            <text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" fill="var(--text-secondary)" font-size="10" font-weight="700">${item.val}%</text>
+            <text x="${x + barW / 2}" y="${h - 6}" text-anchor="middle" fill="var(--text-secondary)" font-size="10">${item.label}</text>`;
+    }).join('');
+    document.getElementById('chart-7days').innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">${svg}</svg>`;
 }
 
-function renderWeightLineChart() {
+function render7DayCalChart() {
+    const today = new Date(), data = [], target = appState.profile.targetKcal;
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date(today); d.setDate(today.getDate() - i);
+        data.push({ label: `${d.getMonth() + 1}/${d.getDate()}`, val: Math.round(getDayDietSummary(getDateStr(d)).kcal) });
+    }
+    const maxVal = Math.max(target * 1.2, ...data.map(d => d.val), 100);
+    const w = 340, h = 160, padB = 24, padT = 20, maxH = h - padB - padT, barW = 24, gap = (w - barW * 7) / 8;
+    const refY = h - padB - (target / maxVal) * maxH;
+
+    const bars = data.map((item, i) => {
+        const x = gap + i * (barW + gap), barH = item.val > 0 ? Math.max(4, (item.val / maxVal) * maxH) : 4, y = h - padB - barH;
+        const color = item.val === 0 ? 'var(--bg-card-elevated)' : (item.val <= target ? 'var(--accent-green)' : 'var(--accent-red)');
+        return `<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="7" fill="${color}"></rect>
+            ${item.val > 0 ? `<text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" fill="var(--text-secondary)" font-size="9" font-weight="700">${item.val}</text>` : ''}
+            <text x="${x + barW / 2}" y="${h - 6}" text-anchor="middle" fill="var(--text-secondary)" font-size="10">${item.label}</text>`;
+    }).join('');
+
+    document.getElementById('chart-7days-cal').innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
+        <line x1="8" y1="${refY}" x2="${w - 8}" y2="${refY}" stroke="var(--accent-blue)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.8"></line>
+        ${bars}
+    </svg>`;
+}
+
+function renderWeightChart() {
     const container = document.getElementById('chart-weight');
     const badge = document.getElementById('weight-latest-badge');
-    const points = Object.keys(appState.records)
-        .sort()
+    const points = Object.keys(appState.records).sort()
         .map(ds => ({ ds, val: parseFloat(appState.records[ds].weight) }))
-        .filter(p => !isNaN(p.val) && p.val > 0)
-        .slice(-14);
+        .filter(p => !isNaN(p.val) && p.val > 0).slice(-14);
 
     if (points.length === 0) {
         badge.textContent = '暂无记录';
-        container.innerHTML = '<div class="chart-empty">在「今日打卡」底部输入体重后，这里会自动生成趋势折线图</div>';
+        container.innerHTML = '<div class="chart-empty">在「今日打卡」底部输入体重后，这里将自动绘制趋势线</div>';
         return;
     }
-
     badge.textContent = `最新 ${points[points.length - 1].val} kg`;
-
     if (points.length === 1) {
-        container.innerHTML = `<div class="chart-empty">已记录 1 次体重 (${points[0].val} kg)，再记录几天即可绘制趋势线</div>`;
+        container.innerHTML = `<div class="chart-empty">已记录 1 次体重 (${points[0].val} kg)，再记录几天即可生成曲线</div>`;
         return;
     }
-
-    const w = 340, h = 150, padX = 24, padY = 24;
-    const vals = points.map(p => p.val);
-    const minV = Math.min(...vals) - 0.5;
-    const maxV = Math.max(...vals) + 0.5;
-    const range = maxV - minV || 1;
-
-    const coords = points.map((p, i) => {
-        const x = padX + (i / (points.length - 1)) * (w - padX * 2);
-        const y = h - padY - ((p.val - minV) / range) * (h - padY * 2);
-        return { x, y, ...p };
-    });
-
+    const w = 340, h = 140, padX = 24, padY = 22;
+    const vals = points.map(p => p.val), minV = Math.min(...vals) - 0.5, maxV = Math.max(...vals) + 0.5, range = maxV - minV || 1;
+    const coords = points.map((p, i) => ({ x: padX + (i / (points.length - 1)) * (w - padX * 2), y: h - padY - ((p.val - minV) / range) * (h - padY * 2) }));
     const pathD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
-    const dotsSvg = coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="4" fill="var(--accent-cyan)" stroke="var(--bg-card)" stroke-width="2"></circle>`).join('');
-
-    container.innerHTML = `
-        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
-            <path d="${pathD}" fill="none" stroke="var(--accent-cyan)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
-            ${dotsSvg}
-            <text x="${padX}" y="${h - 4}" fill="var(--text-secondary)" font-size="10">${points[0].ds.slice(5)}</text>
-            <text x="${w - padX}" y="${h - 4}" text-anchor="end" fill="var(--text-secondary)" font-size="10">${points[points.length - 1].ds.slice(5)}</text>
-        </svg>
-    `;
+    const dots = coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="4" fill="var(--accent-blue)" stroke="var(--bg-card)" stroke-width="2"></circle>`).join('');
+    container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
+        <path d="${pathD}" fill="none" stroke="var(--accent-blue)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>${dots}
+        <text x="${padX}" y="${h - 4}" fill="var(--text-secondary)" font-size="10">${points[0].ds.slice(5)}</text>
+        <text x="${w - padX}" y="${h - 4}" text-anchor="end" fill="var(--text-secondary)" font-size="10">${points[points.length - 1].ds.slice(5)}</text>
+    </svg>`;
 }
 
-/* ==================== TAB 4: 设置与训练计划管理 ==================== */
+/* ==================== TAB 5: 设置与任务管理 ==================== */
 function renderSettings() {
+    const pf = appState.profile;
+    const goalMap = { cut: '减脂模式', maintain: '维持模式', bulk: '增肌模式' };
+    document.getElementById('settings-profile-desc').textContent = `${goalMap[pf.goal]} · 目标 ${pf.targetKcal} kcal (蛋${pf.proteinTarget}g / 碳${pf.carbsTarget}g / 脂${pf.fatTarget}g)`;
+
     const list = document.getElementById('settings-template-list');
-    if (appState.templates.length === 0) {
-        list.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-secondary);font-size:14px;">暂无常驻训练项目</div>';
-        return;
-    }
-    const typeNames = { checkbox: '勾选型', counter: '计数型', sets: '组数型', timer: '计时型' };
-    list.innerHTML = appState.templates.map(tpl => `
-        <div class="setting-row">
-            <div class="setting-info">
-                <div class="task-icon-box" style="width:36px;height:36px;border-radius:10px;">${ICONS[tpl.icon] || ICONS.bolt}</div>
+    const typeNames = { checkbox: '勾选', counter: '计数', sets: '分组', timer: '计时' };
+    list.innerHTML = appState.templates.length === 0
+        ? '<div style="padding:16px;text-align:center;color:var(--text-secondary);font-size:13px;">暂无常驻训练项</div>'
+        : appState.templates.map(tpl => `<div class="setting-row">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <div class="task-icon-box" style="width:34px;height:34px;border-radius:10px;">${ICONS[tpl.icon] || ICONS.bolt}</div>
                 <div>
                     <div class="setting-title">${escapeHtml(tpl.name)}</div>
-                    <div class="setting-desc">${typeNames[tpl.type]} · 目标 ${tpl.target}</div>
+                    <div class="setting-desc">${typeNames[tpl.type]} · 目标 ${tpl.target} · ~${tpl.kcal || 0}kcal</div>
                 </div>
             </div>
             <div style="display:flex;gap:6px;">
-                <button class="btn btn-secondary btn-sm" onclick="openTaskModal('${tpl.id}', false)">编辑</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteTemplate('${tpl.id}')">删除</button>
+                <button class="btn btn-secondary btn-xs" onclick="openTaskModal('${tpl.id}', false)">编辑</button>
+                <button class="btn btn-danger btn-xs" onclick="deleteTemplate('${tpl.id}')">删除</button>
             </div>
-        </div>
-    `).join('');
+        </div>`).join('');
 }
 
-function openTaskModal(tplId, fromTodayTab) {
+function openTaskModal(tplId, fromToday) {
     const isEdit = !!tplId;
     document.getElementById('task-modal-title').textContent = isEdit ? '编辑训练项' : '添加训练项';
     document.getElementById('edit-task-id').value = tplId || '';
-    document.getElementById('form-scope-wrap').style.display = (!isEdit && fromTodayTab) ? 'block' : 'none';
-
+    document.getElementById('form-scope-wrap').style.display = (!isEdit && fromToday) ? 'block' : 'none';
     if (isEdit) {
         const tpl = appState.templates.find(t => t.id === tplId);
         if (!tpl) return;
         document.getElementById('form-task-name').value = tpl.name;
         document.getElementById('form-task-type').value = tpl.type;
         document.getElementById('form-task-target').value = tpl.target;
+        document.getElementById('form-task-kcal').value = tpl.kcal ?? 60;
         selectedIconKey = tpl.icon || 'bolt';
     } else {
         document.getElementById('form-task-name').value = '';
         document.getElementById('form-task-type').value = 'checkbox';
         document.getElementById('form-task-target').value = 30;
+        document.getElementById('form-task-kcal').value = 60;
         selectedIconKey = 'bolt';
     }
-
     renderIconPicker();
     onTaskTypeChange();
     openModal('modal-task');
 }
-
 function renderIconPicker() {
-    document.getElementById('form-icon-picker').innerHTML = TASK_ICON_KEYS.map(key => `
-        <div class="icon-opt ${selectedIconKey === key ? 'selected' : ''}" onclick="selectTaskIcon('${key}')">
-            ${ICONS[key]}
-        </div>
-    `).join('');
+    document.getElementById('form-icon-picker').innerHTML = TASK_ICON_KEYS.map(k =>
+        `<div class="icon-opt ${selectedIconKey === k ? 'selected' : ''}" onclick="selectedIconKey='${k}';renderIconPicker();">${ICONS[k]}</div>`
+    ).join('');
 }
-
-function selectTaskIcon(key) {
-    selectedIconKey = key;
-    renderIconPicker();
-}
-
 function onTaskTypeChange() {
-    const type = document.getElementById('form-task-type').value;
-    const wrap = document.getElementById('form-target-wrap');
-    const label = document.getElementById('form-target-label');
-    if (type === 'checkbox') {
-        wrap.style.display = 'none';
-    } else {
-        wrap.style.display = 'block';
-        if (type === 'counter') label.textContent = '目标次数';
-        if (type === 'sets') label.textContent = '目标组数 (建议 1-10 组)';
-        if (type === 'timer') label.textContent = '目标时长 (分钟)';
-    }
+    const t = document.getElementById('form-task-type').value;
+    document.getElementById('form-target-wrap').style.display = t === 'checkbox' ? 'none' : 'block';
+    document.getElementById('form-target-label').textContent = t === 'counter' ? '目标次数' : t === 'sets' ? '目标组数' : '目标时长 (分钟)';
 }
-
 function saveTaskForm() {
     const name = document.getElementById('form-task-name').value.trim();
-    if (!name) {
-        showToast('请输入训练名称');
-        return;
-    }
+    if (!name) { showToast('请输入训练名称'); return; }
     const id = document.getElementById('edit-task-id').value;
     const type = document.getElementById('form-task-type').value;
     const target = type === 'checkbox' ? 1 : Math.max(1, parseInt(document.getElementById('form-task-target').value, 10) || 1);
-    const scope = document.getElementById('form-task-scope').value;
+    const kcal = Math.max(0, parseInt(document.getElementById('form-task-kcal').value, 10) || 0);
 
     if (id) {
         const tpl = appState.templates.find(t => t.id === id);
-        if (tpl) {
-            tpl.name = name;
-            tpl.icon = selectedIconKey;
-            tpl.type = type;
-            tpl.target = target;
-        }
+        if (tpl) Object.assign(tpl, { name, icon: selectedIconKey, type, target, kcal });
     } else {
-        const newId = 'task_' + Date.now();
-        const newObj = { id: newId, name, icon: selectedIconKey, type, target };
-        if (document.getElementById('form-scope-wrap').style.display !== 'none' && scope === 'today') {
-            ensureTodayRecord();
+        const newObj = { id: 'task_' + Date.now(), name, icon: selectedIconKey, type, target, kcal };
+        if (document.getElementById('form-scope-wrap').style.display !== 'none' && document.getElementById('form-task-scope').value === 'today') {
             appState.records[getTodayStr()].tasks.push(createTaskInstance(newObj, true));
         } else {
             appState.templates.push(newObj);
         }
     }
-
-    ensureTodayRecord();
-    saveState();
-    closeModal('modal-task');
-    renderToday();
-    renderSettings();
+    ensureTodayRecord(); saveState(); closeModal('modal-task'); renderToday(); renderSettings();
     showToast('已保存训练项目');
 }
-
 function deleteTemplate(id) {
-    openConfirm('删除训练项', '删除后该训练将不再每日自动出现，历史打卡记录不受影响。', () => {
+    openConfirm('删除训练项', '删除后不再每日自动出现，历史记录不受影响。', () => {
         appState.templates = appState.templates.filter(t => t.id !== id);
-        ensureTodayRecord();
-        saveState();
-        renderSettings();
-        renderToday();
-        showToast('已删除训练项');
+        ensureTodayRecord(); saveState(); renderSettings(); renderToday(); showToast('已删除');
     });
 }
 
-/* ==================== 数据导入导出与清空 ==================== */
+/* ==================== 备份导出与导入 ==================== */
 function exportData() {
-    const jsonStr = JSON.stringify(appState, null, 2);
-    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
-    a.download = `fitness-backup-${getTodayStr()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    a.href = url; a.download = `fitness-diet-backup-${getTodayStr()}.json`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast('已导出 JSON 备份文件');
+    showToast('已导出完整 JSON 备份');
 }
-
-function handleImportFile(event) {
-    const file = event.target.files[0];
+function handleImportFile(e) {
+    const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = e => {
-        document.getElementById('import-json-text').value = e.target.result;
-    };
+    reader.onload = ev => { document.getElementById('import-json-text').value = ev.target.result; };
     reader.readAsText(file);
 }
-
 function importDataFromText() {
-    const raw = document.getElementById('import-json-text').value.trim();
-    if (!raw) {
-        showToast('请先选择文件或粘贴 JSON');
-        return;
-    }
     try {
-        const parsed = JSON.parse(raw);
-        if (!parsed.templates || !parsed.records) throw new Error('格式不正确');
+        const parsed = JSON.parse(document.getElementById('import-json-text').value.trim());
+        if (!parsed.templates || !parsed.records) throw new Error();
         appState = {
             theme: parsed.theme || 'dark',
+            profile: { ...appState.profile, ...(parsed.profile || {}) },
             templates: parsed.templates,
             records: parsed.records
         };
-        saveState();
-        applyTheme();
-        ensureTodayRecord();
-        closeModal('modal-import');
-        renderToday();
-        renderSettings();
-        showToast('数据恢复成功！');
-    } catch (e) {
-        showToast('JSON 格式无效，请检查备份内容');
-    }
+        saveState(); applyTheme(); ensureTodayRecord(); closeModal('modal-import');
+        renderToday(); renderDiet(); renderSettings(); showToast('数据恢复成功');
+    } catch (e) { showToast('JSON 格式无效'); }
 }
-
 function confirmClearData() {
-    openConfirm('清空所有数据', '此操作将永久删除所有本地打卡记录与体重数据，且无法恢复。确定继续吗？', () => {
+    openConfirm('清空所有数据', '将永久删除所有本地训练、饮食和体重记录，确定继续吗？', () => {
         localStorage.removeItem(STORAGE_KEY);
-        appState = { theme: 'dark', templates: getDefaultTemplates(), records: {} };
-        applyTheme();
-        ensureTodayRecord();
-        renderToday();
-        renderSettings();
+        localStorage.removeItem(LEGACY_KEY);
+        appState.templates = JSON.parse(JSON.stringify(PRESET_PLANS[0].tasks));
+        appState.records = {};
+        ensureTodayRecord(); saveState(); renderToday(); renderDiet(); renderSettings();
         showToast('已重置为初始状态');
     });
 }
 
-/* ==================== 弹窗、Toast 与安全转义 ==================== */
-function openModal(id) {
-    document.getElementById(id).classList.add('open');
-}
-function closeModal(id) {
-    document.getElementById(id).classList.remove('open');
-}
-
+/* ==================== 通用弹窗与初始化 ==================== */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 function openConfirm(title, msg, onOk) {
     document.getElementById('confirm-title').textContent = title;
     document.getElementById('confirm-msg').textContent = msg;
     confirmCallback = onOk;
-    document.getElementById('confirm-ok-btn').onclick = () => {
-        closeModal('modal-confirm');
-        if (confirmCallback) confirmCallback();
-    };
+    document.getElementById('confirm-ok-btn').onclick = () => { closeModal('modal-confirm'); if (confirmCallback) confirmCallback(); };
     openModal('modal-confirm');
 }
-
 let toastTimer = null;
 function showToast(msg) {
     const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
+    el.textContent = msg; el.classList.add('show');
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[m]));
-}
-
-/* ==================== 初始化应用 ==================== */
 function initApp() {
-    // 注入固定 SVG 图标
     document.getElementById('nav-icon-today').innerHTML = ICONS.today;
+    document.getElementById('nav-icon-diet').innerHTML = ICONS.diet;
     document.getElementById('nav-icon-history').innerHTML = ICONS.history;
     document.getElementById('nav-icon-stats').innerHTML = ICONS.stats;
     document.getElementById('nav-icon-settings').innerHTML = ICONS.settings;
     document.getElementById('icon-plus-top').innerHTML = ICONS.plus;
+    document.getElementById('icon-plan-btn').innerHTML = ICONS.plan;
     document.getElementById('icon-flame-stat').innerHTML = ICONS.flame;
     document.getElementById('icon-week-stat').innerHTML = ICONS.week;
+    document.getElementById('icon-burn-stat').innerHTML = ICONS.bolt;
 
-    // 点击遮罩层关闭弹窗
     document.querySelectorAll('.modal-backdrop').forEach(el => {
         el.addEventListener('click', e => {
             if (e.target === el) {
@@ -2309,7 +2974,6 @@ function initApp() {
     loadState();
     renderToday();
 }
-
 window.addEventListener('DOMContentLoaded', initApp);
 </script>
 </body>
