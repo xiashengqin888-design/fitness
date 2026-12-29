@@ -1,0 +1,2316 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="律动打卡">
+    <meta name="theme-color" content="#000000">
+    <title>律动打卡 - 极简健身记录</title>
+    <style>
+        /* ==================== 设计系统与主题变量 ==================== */
+        :root {
+            --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+            --radius-card: 20px;
+            --radius-btn: 14px;
+            --radius-pill: 999px;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --tab-height: 64px;
+            --transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* 默认深色模式 (Apple Fitness 风格) */
+        [data-theme="dark"] {
+            --bg-body: #000000;
+            --bg-desktop: #0B0B0D;
+            --bg-card: #1C1C1E;
+            --bg-card-elevated: #2C2C2E;
+            --bg-input: #2C2C2E;
+            --bg-glass: rgba(28, 28, 30, 0.78);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --text-primary: #FFFFFF;
+            --text-secondary: #8E8E93;
+            --text-tertiary: #636366;
+            --accent-green: #A8FF00;
+            --accent-green-dim: rgba(168, 255, 0, 0.16);
+            --accent-green-text: #000000;
+            --accent-red: #FF375F;
+            --accent-red-dim: rgba(255, 55, 95, 0.16);
+            --accent-cyan: #32D7FF;
+            --accent-cyan-dim: rgba(50, 215, 255, 0.16);
+            --accent-orange: #FF9F0A;
+            --ring-track: #2C2C2E;
+            --heat-0: #2C2C2E;
+            --heat-1: rgba(168, 255, 0, 0.28);
+            --heat-2: rgba(168, 255, 0, 0.52);
+            --heat-3: rgba(168, 255, 0, 0.78);
+            --heat-4: #A8FF00;
+            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        /* 浅色模式 (Apple Health 风格) */
+        [data-theme="light"] {
+            --bg-body: #F2F2F7;
+            --bg-desktop: #E5E5EA;
+            --bg-card: #FFFFFF;
+            --bg-card-elevated: #F2F2F7;
+            --bg-input: #F2F2F7;
+            --bg-glass: rgba(255, 255, 255, 0.82);
+            --border-subtle: rgba(0, 0, 0, 0.06);
+            --text-primary: #1C1C1E;
+            --text-secondary: #6C6C70;
+            --text-tertiary: #AEAEB2;
+            --accent-green: #28CD41;
+            --accent-green-dim: rgba(40, 205, 65, 0.14);
+            --accent-green-text: #FFFFFF;
+            --accent-red: #FF2D55;
+            --accent-red-dim: rgba(255, 45, 85, 0.12);
+            --accent-cyan: #007AFF;
+            --accent-cyan-dim: rgba(0, 122, 255, 0.12);
+            --accent-orange: #FF9500;
+            --ring-track: #E5E5EA;
+            --heat-0: #E5E5EA;
+            --heat-1: rgba(40, 205, 65, 0.30);
+            --heat-2: rgba(40, 205, 65, 0.55);
+            --heat-3: rgba(40, 205, 65, 0.80);
+            --heat-4: #28CD41;
+            --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        /* ==================== 基础重置与布局 ==================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        input, textarea, select {
+            user-select: text;
+            font-family: var(--font-sans);
+        }
+
+        html, body {
+            height: 100%;
+            font-family: var(--font-sans);
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* 桌面端居中手机视图容器 */
+        @media (min-width: 520px) {
+            body {
+                background-color: var(--bg-desktop);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 20px 0;
+            }
+            .app-shell {
+                width: 414px;
+                height: min(860px, calc(100vh - 40px));
+                border-radius: 42px;
+                overflow: hidden;
+                box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--border-subtle);
+                position: relative;
+                background-color: var(--bg-body);
+            }
+        }
+
+        @media (max-width: 519px) {
+            .app-shell {
+                width: 100%;
+                min-height: 100vh;
+                position: relative;
+                background-color: var(--bg-body);
+            }
+        }
+
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 主滚动内容区 */
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: calc(16px + var(--safe-top)) 16px calc(var(--tab-height) + var(--safe-bottom) + 28px);
+            scrollbar-width: none;
+        }
+        .app-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-view {
+            display: none;
+            animation: fadeIn 0.22s ease-out;
+        }
+        .tab-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==================== 顶部标题栏 ==================== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 18px;
+            padding: 4px 4px 0;
+        }
+        .page-subtitle {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 2px;
+        }
+        .page-title {
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: -0.6px;
+            line-height: 1.15;
+        }
+
+        /* ==================== 卡片与通用组件 ==================== */
+        .card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius-card);
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-subtle);
+            transition: var(--transition);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin: 20px 4px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            border: none;
+            outline: none;
+            cursor: pointer;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            border-radius: var(--radius-btn);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.12s ease, opacity 0.2s ease, background-color 0.2s ease;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn-primary {
+            background-color: var(--accent-green);
+            color: var(--accent-green-text);
+            padding: 12px 18px;
+            font-size: 15px;
+        }
+        .btn-secondary {
+            background-color: var(--bg-card-elevated);
+            color: var(--text-primary);
+            padding: 10px 14px;
+            font-size: 14px;
+        }
+        .btn-danger {
+            background-color: var(--accent-red-dim);
+            color: var(--accent-red);
+            padding: 10px 14px;
+            font-size: 14px;
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+            border-radius: 10px;
+        }
+        .btn-block {
+            width: 100%;
+        }
+
+        /* ==================== Tab 1: 今日概览卡片 ==================== */
+        .overview-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px;
+        }
+
+        .ring-wrapper {
+            position: relative;
+            width: 112px;
+            height: 112px;
+            flex-shrink: 0;
+        }
+        .ring-svg {
+            width: 112px;
+            height: 112px;
+            transform: rotate(-90deg);
+        }
+        .ring-track {
+            fill: none;
+            stroke: var(--ring-track);
+            stroke-width: 11;
+        }
+        .ring-progress {
+            fill: none;
+            stroke: var(--accent-green);
+            stroke-width: 11;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ring-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .ring-percent {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .ring-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .overview-stats {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .stat-pill {
+            background-color: var(--bg-card-elevated);
+            border-radius: 14px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .stat-pill-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        .stat-pill-val {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        /* ==================== 任务卡片 ==================== */
+        .task-card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius-card);
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
+            transition: var(--transition);
+        }
+        .task-card.completed {
+            border-color: var(--accent-green-dim);
+        }
+
+        .task-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .task-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background-color: var(--bg-card-elevated);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--accent-cyan);
+            transition: var(--transition);
+        }
+        .task-card.completed .task-icon-box {
+            background-color: var(--accent-green-dim);
+            color: var(--accent-green);
+        }
+        .task-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .task-name {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .task-meta {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .task-badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background-color: var(--accent-cyan-dim);
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        /* 勾选按钮动画 */
+        .check-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid var(--text-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            flex-shrink: 0;
+            background: transparent;
+            color: transparent;
+        }
+        .check-circle.checked {
+            background-color: var(--accent-green);
+            border-color: var(--accent-green);
+            color: var(--accent-green-text);
+            transform: scale(1.06);
+        }
+
+        /* 计数型控制区 */
+        .task-controls {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+        }
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background-color: var(--bg-card-elevated);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--accent-green);
+            border-radius: 99px;
+            transition: width 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .counter-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .counter-actions .btn {
+            flex: 1;
+        }
+
+        /* 组数型圆点 */
+        .sets-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .set-dot {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: var(--bg-card-elevated);
+            border: 2px solid transparent;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .set-dot.lit {
+            background-color: var(--accent-green);
+            color: var(--accent-green-text);
+            transform: scale(1.08);
+        }
+
+        /* 今日轻量记录区 */
+        .log-grid {
+            display: grid;
+            grid-template-columns: 110px 1fr;
+            gap: 10px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .field-input {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 11px 12px;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 500;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .field-input:focus {
+            border-color: var(--accent-green);
+        }
+
+        /* ==================== Tab 2: 打卡记录 (热力图 + 日历) ==================== */
+        .heatmap-scroll {
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+        .heatmap-scroll::-webkit-scrollbar { display: none; }
+        .heatmap-grid {
+            display: grid;
+            grid-template-rows: repeat(7, 1fr);
+            grid-auto-flow: column;
+            gap: 4px;
+            width: max-content;
+            margin: 0 auto;
+        }
+        .heat-cell {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            background-color: var(--heat-0);
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .heat-cell:active { transform: scale(1.2); }
+        .heat-cell.l1 { background-color: var(--heat-1); }
+        .heat-cell.l2 { background-color: var(--heat-2); }
+        .heat-cell.l3 { background-color: var(--heat-3); }
+        .heat-cell.l4 { background-color: var(--heat-4); }
+        .heatmap-legend {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+            margin-top: 10px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* 月历 */
+        .cal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .cal-month {
+            font-size: 17px;
+            font-weight: 700;
+        }
+        .cal-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            position: relative;
+            transition: background-color 0.15s;
+        }
+        .cal-day:hover {
+            background-color: var(--bg-card-elevated);
+        }
+        .cal-day.today {
+            background-color: var(--accent-cyan-dim);
+            color: var(--accent-cyan);
+        }
+        .cal-day.selected {
+            box-shadow: inset 0 0 0 2px var(--accent-green);
+        }
+        .cal-day.future {
+            opacity: 0.35;
+            pointer-events: none;
+        }
+        .cal-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: transparent;
+        }
+        .cal-dot.partial { background-color: var(--accent-orange); }
+        .cal-dot.full { background-color: var(--accent-green); }
+
+        /* ==================== Tab 3: 数据统计 ==================== */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .metric-card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius-card);
+            padding: 16px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
+        }
+        .metric-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .metric-value {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .metric-unit {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-left: 2px;
+        }
+
+        .chart-container {
+            width: 100%;
+            overflow: hidden;
+        }
+        .chart-empty {
+            text-align: center;
+            padding: 32px 16px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* ==================== Tab 4: 设置与管理 ==================== */
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .setting-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .setting-row:first-child {
+            padding-top: 0;
+        }
+        .setting-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .setting-title {
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .setting-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* iOS 风格开关 */
+        .ios-switch {
+            position: relative;
+            width: 50px;
+            height: 30px;
+            background-color: var(--bg-card-elevated);
+            border-radius: 99px;
+            cursor: pointer;
+            transition: background-color 0.25s;
+            border: 1px solid var(--border-subtle);
+        }
+        .ios-switch.on {
+            background-color: var(--accent-green);
+        }
+        .ios-switch::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .ios-switch.on::after {
+            transform: translateX(20px);
+        }
+
+        /* ==================== 底部毛玻璃导航栏 ==================== */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: calc(var(--tab-height) + var(--safe-bottom));
+            padding-bottom: var(--safe-bottom);
+            background-color: var(--bg-glass);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-top: 1px solid var(--border-subtle);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            z-index: 50;
+        }
+        @media (min-width: 520px) {
+            .tab-bar {
+                position: absolute;
+            }
+        }
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            transition: color 0.2s;
+            border: none;
+            background: transparent;
+        }
+        .tab-item.active {
+            color: var(--accent-green);
+        }
+
+        /* ==================== 弹窗 (Modal) ==================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.62);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 100;
+            padding: 12px;
+        }
+        @media (min-width: 520px) {
+            .modal-backdrop {
+                position: absolute;
+                align-items: center;
+            }
+        }
+        .modal-backdrop.open {
+            display: flex;
+            animation: fadeIn 0.2s ease;
+        }
+        .modal-sheet {
+            width: 100%;
+            max-width: 400px;
+            background-color: var(--bg-card);
+            border-radius: 26px;
+            padding: 22px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+            max-height: 86vh;
+            overflow-y: auto;
+            margin-bottom: var(--safe-bottom);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .modal-title {
+            font-size: 19px;
+            font-weight: 700;
+        }
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--bg-card-elevated);
+            color: var(--text-secondary);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* 计时器弹窗专属样式 */
+        .timer-display {
+            position: relative;
+            width: 210px;
+            height: 210px;
+            margin: 10px auto 20px;
+        }
+        .timer-time {
+            font-size: 42px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -1px;
+        }
+        .stage-pills {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        .stage-pill {
+            background-color: var(--bg-card-elevated);
+            border-radius: 12px;
+            padding: 8px 6px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+            border: 1.5px solid transparent;
+            cursor: pointer;
+        }
+        .stage-pill.active {
+            border-color: var(--accent-green);
+            color: var(--text-primary);
+            background-color: var(--accent-green-dim);
+        }
+        .stage-pill strong {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 2px;
+        }
+
+        /* 表单辅助 */
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .icon-picker {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+        .icon-opt {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            background-color: var(--bg-card-elevated);
+            border: 2px solid transparent;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .icon-opt.selected {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            background-color: var(--accent-green-dim);
+        }
+
+        /* Toast 提示 */
+        .toast {
+            position: fixed;
+            top: calc(16px + var(--safe-top));
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background-color: var(--bg-card-elevated);
+            color: var(--text-primary);
+            padding: 10px 18px;
+            border-radius: var(--radius-pill);
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+            border: 1px solid var(--border-subtle);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 200;
+            white-space: nowrap;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <!-- Toast 提示 -->
+    <div id="toast" class="toast"></div>
+
+    <!-- 主内容滚动区 -->
+    <main class="app-content">
+        <!-- ==================== TAB 1: 今日打卡 ==================== -->
+        <section id="tab-today" class="tab-view active">
+            <div class="page-header">
+                <div>
+                    <div id="today-date-label" class="page-subtitle">星期二 · 12月29日</div>
+                    <h1 class="page-title">今日打卡</h1>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="openTaskModal(null, true)">
+                    <span id="icon-plus-top"></span> 添加训练
+                </button>
+            </div>
+
+            <!-- 顶部概览卡片 -->
+            <div class="card overview-card">
+                <div class="ring-wrapper">
+                    <svg class="ring-svg" viewBox="0 0 112 112">
+                        <circle class="ring-track" cx="56" cy="56" r="46"></circle>
+                        <circle id="today-ring" class="ring-progress" cx="56" cy="56" r="46" stroke-dasharray="289.03" stroke-dashoffset="289.03"></circle>
+                    </svg>
+                    <div class="ring-center">
+                        <span id="today-percent" class="ring-percent">0%</span>
+                        <span class="ring-label">今日完成</span>
+                    </div>
+                </div>
+                <div class="overview-stats">
+                    <div class="stat-pill">
+                        <div class="stat-pill-left">
+                            <span style="color: var(--accent-orange);" id="icon-flame-stat"></span>
+                            <span>连续打卡</span>
+                        </div>
+                        <div class="stat-pill-val"><span id="stat-streak">0</span> <small style="font-size:12px;color:var(--text-secondary)">天</small></div>
+                    </div>
+                    <div class="stat-pill">
+                        <div class="stat-pill-left">
+                            <span style="color: var(--accent-cyan);" id="icon-week-stat"></span>
+                            <span>本周已练</span>
+                        </div>
+                        <div class="stat-pill-val"><span id="stat-week">0</span> <small style="font-size:12px;color:var(--text-secondary)">/ 7天</small></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 训练任务列表 -->
+            <div class="section-label">
+                <span>训练清单</span>
+                <span id="today-task-count" style="font-size:12px;">0/0 已完成</span>
+            </div>
+            <div id="today-task-list"></div>
+
+            <!-- 底部轻量记录区 -->
+            <div class="section-label">
+                <span>身体与状态记录</span>
+                <span style="font-size:11px;font-weight:500;">自动保存</span>
+            </div>
+            <div class="card">
+                <div class="log-grid">
+                    <div class="input-group">
+                        <label for="input-weight">今日体重 (kg)</label>
+                        <input type="number" step="0.1" id="input-weight" class="field-input" placeholder="如 68.5" oninput="saveTodayLog()">
+                    </div>
+                    <div class="input-group">
+                        <label for="input-note">一句话备注</label>
+                        <input type="text" id="input-note" class="field-input" placeholder="今天状态不错，核心很稳" oninput="saveTodayLog()">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: 打卡记录 ==================== -->
+        <section id="tab-history" class="tab-view">
+            <div class="page-header">
+                <div>
+                    <div class="page-subtitle">坚持的印记</div>
+                    <h1 class="page-title">打卡记录</h1>
+                </div>
+            </div>
+
+            <!-- 近12周热力图 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">近 12 周运动热力图</div>
+                    <span style="font-size:12px;color:var(--text-secondary);">84 天</span>
+                </div>
+                <div class="heatmap-scroll">
+                    <div id="heatmap-grid" class="heatmap-grid"></div>
+                </div>
+                <div class="heatmap-legend">
+                    <span>少</span>
+                    <span class="heat-cell"></span>
+                    <span class="heat-cell l1"></span>
+                    <span class="heat-cell l2"></span>
+                    <span class="heat-cell l3"></span>
+                    <span class="heat-cell l4"></span>
+                    <span>满</span>
+                </div>
+            </div>
+
+            <!-- 月份日历 -->
+            <div class="card">
+                <div class="cal-header">
+                    <button class="btn btn-secondary btn-sm" onclick="changeMonth(-1)">上月</button>
+                    <div id="cal-month-label" class="cal-month">2026年 12月</div>
+                    <button class="btn btn-secondary btn-sm" onclick="changeMonth(1)">下月</button>
+                </div>
+                <div class="cal-weekdays">
+                    <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+                </div>
+                <div id="cal-days" class="cal-days"></div>
+            </div>
+
+            <!-- 选中日期详情 -->
+            <div id="day-detail-card" class="card"></div>
+        </section>
+
+        <!-- ==================== TAB 3: 数据统计 ==================== -->
+        <section id="tab-stats" class="tab-view">
+            <div class="page-header">
+                <div>
+                    <div class="page-subtitle">量化你的进步</div>
+                    <h1 class="page-title">数据统计</h1>
+                </div>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">累计打卡天数</div>
+                    <div class="metric-value" style="color:var(--accent-green);"><span id="m-total-days">0</span><span class="metric-unit">天</span></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">历史最长连击</div>
+                    <div class="metric-value" style="color:var(--accent-orange);"><span id="m-best-streak">0</span><span class="metric-unit">天</span></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">本月完成率</div>
+                    <div class="metric-value" style="color:var(--accent-cyan);"><span id="m-month-rate">0</span><span class="metric-unit">%</span></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">累计完成训练项</div>
+                    <div class="metric-value" style="color:var(--accent-red);"><span id="m-total-tasks">0</span><span class="metric-unit">次</span></div>
+                </div>
+            </div>
+
+            <!-- 最近 7 天完成度柱状图 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">最近 7 天完成度</div>
+                    <span style="font-size:12px;color:var(--text-secondary);">每日百分比</span>
+                </div>
+                <div id="chart-7days" class="chart-container"></div>
+            </div>
+
+            <!-- 近期体重变化折线图 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">近期体重趋势</div>
+                    <span id="weight-latest-badge" style="font-size:12px;color:var(--accent-cyan);font-weight:700;">--</span>
+                </div>
+                <div id="chart-weight" class="chart-container"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: 设置与管理 ==================== -->
+        <section id="tab-settings" class="tab-view">
+            <div class="page-header">
+                <div>
+                    <div class="page-subtitle">个性化与数据</div>
+                    <h1 class="page-title">设置与管理</h1>
+                </div>
+            </div>
+
+            <!-- 常驻训练计划管理 -->
+            <div class="section-label">
+                <span>每日默认训练计划</span>
+                <button class="btn btn-secondary btn-sm" onclick="openTaskModal(null, false)">+ 新增常驻项</button>
+            </div>
+            <div id="settings-template-list" class="card" style="padding: 8px 16px;"></div>
+
+            <!-- 外观与桌面教程 -->
+            <div class="section-label"><span>外观与使用</span></div>
+            <div class="card">
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div>
+                            <div class="setting-title">深色模式 (Apple Fitness)</div>
+                            <div class="setting-desc">关闭后切换为浅色 Apple Health 风格</div>
+                        </div>
+                    </div>
+                    <div id="theme-switch" class="ios-switch on" onclick="toggleTheme()"></div>
+                </div>
+                <div class="setting-row" style="cursor:pointer;" onclick="openModal('modal-ios-guide')">
+                    <div class="setting-info">
+                        <div>
+                            <div class="setting-title">添加到 iPhone 主屏幕教程</div>
+                            <div class="setting-desc">像原生 App 一样全屏离线打开</div>
+                        </div>
+                    </div>
+                    <span style="color:var(--text-secondary);font-size:14px;font-weight:600;">查看 ›</span>
+                </div>
+            </div>
+
+            <!-- 数据安全 -->
+            <div class="section-label"><span>数据备份与安全</span></div>
+            <div class="card">
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-title">导出备份 JSON</div>
+                        <div class="setting-desc">保存所有打卡记录与计划</div>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="exportData()">导出</button>
+                </div>
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-title">导入恢复数据</div>
+                        <div class="setting-desc">粘贴备份 JSON 或选择文件</div>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="openModal('modal-import')">导入</button>
+                </div>
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-title" style="color:var(--accent-red);">清空所有数据</div>
+                        <div class="setting-desc">重置为初始默认状态</div>
+                    </div>
+                    <button class="btn btn-danger btn-sm" onclick="confirmClearData()">清空</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 底部毛玻璃导航栏 -->
+    <nav class="tab-bar">
+        <button class="tab-item active" data-tab="today" onclick="switchTab('today')">
+            <span id="nav-icon-today"></span>
+            <span>今日打卡</span>
+        </button>
+        <button class="tab-item" data-tab="history" onclick="switchTab('history')">
+            <span id="nav-icon-history"></span>
+            <span>打卡记录</span>
+        </button>
+        <button class="tab-item" data-tab="stats" onclick="switchTab('stats')">
+            <span id="nav-icon-stats"></span>
+            <span>数据统计</span>
+        </button>
+        <button class="tab-item" data-tab="settings" onclick="switchTab('settings')">
+            <span id="nav-icon-settings"></span>
+            <span>设置管理</span>
+        </button>
+    </nav>
+
+    <!-- ==================== 弹窗 1: 三段式计时器 ==================== -->
+    <div id="modal-timer" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div id="timer-modal-title" class="modal-title">爬坡有氧</div>
+                <button class="icon-btn" onclick="closeTimerModal()">✕</button>
+            </div>
+
+            <div id="timer-stages" class="stage-pills"></div>
+
+            <div class="timer-display">
+                <svg class="ring-svg" style="width:210px;height:210px;" viewBox="0 0 210 210">
+                    <circle class="ring-track" cx="105" cy="105" r="92" style="stroke-width:12;"></circle>
+                    <circle id="timer-ring" class="ring-progress" cx="105" cy="105" r="92" style="stroke-width:12;stroke:var(--accent-cyan);" stroke-dasharray="578.05" stroke-dashoffset="0"></circle>
+                </svg>
+                <div class="ring-center">
+                    <div id="timer-stage-name" style="font-size:13px;color:var(--accent-cyan);font-weight:700;margin-bottom:4px;">热身阶段</div>
+                    <div id="timer-countdown" class="timer-time">05:00</div>
+                    <div id="timer-total-hint" style="font-size:12px;color:var(--text-secondary);margin-top:4px;">总计 40 分钟</div>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-bottom:12px;">
+                <button id="btn-timer-toggle" class="btn btn-primary" style="flex:2;" onclick="toggleTimer()">开始计时</button>
+                <button class="btn btn-secondary" style="flex:1;" onclick="resetTimer()">重置</button>
+            </div>
+            <button class="btn btn-secondary btn-block" style="color:var(--accent-green);" onclick="finishTimerTask()">一键标记已完成</button>
+        </div>
+    </div>
+
+    <!-- ==================== 弹窗 2: 添加/编辑训练任务 ==================== -->
+    <div id="modal-task" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div id="task-modal-title" class="modal-title">添加训练项</div>
+                <button class="icon-btn" onclick="closeModal('modal-task')">✕</button>
+            </div>
+            <input type="hidden" id="edit-task-id">
+            <div class="form-group">
+                <label class="form-label">训练名称</label>
+                <input type="text" id="form-task-name" class="field-input" placeholder="例如：核心卷腹、跳绳">
+            </div>
+            <div class="form-group">
+                <label class="form-label">选择图标</label>
+                <div id="form-icon-picker" class="icon-picker"></div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">记录类型</label>
+                <select id="form-task-type" class="field-input" onchange="onTaskTypeChange()">
+                    <option value="checkbox">简单勾选型（完成即打勾）</option>
+                    <option value="counter">计数型（如俯卧撑 100 次）</option>
+                    <option value="sets">组数型（如练背 4 组圆点）</option>
+                    <option value="timer">计时型（如爬坡有氧 40 分钟）</option>
+                </select>
+            </div>
+            <div id="form-target-wrap" class="form-group" style="display:none;">
+                <label id="form-target-label" class="form-label">目标数值</label>
+                <input type="number" id="form-task-target" class="field-input" value="100" min="1">
+            </div>
+            <div id="form-scope-wrap" class="form-group">
+                <label class="form-label">生效范围</label>
+                <select id="form-task-scope" class="field-input">
+                    <option value="permanent">常驻训练（每天自动出现）</option>
+                    <option value="today">仅今日临时添加</option>
+                </select>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:18px;">
+                <button class="btn btn-secondary" style="flex:1;" onclick="closeModal('modal-task')">取消</button>
+                <button class="btn btn-primary" style="flex:2;" onclick="saveTaskForm()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 弹窗 3: 添加到 iPhone 桌面教程 ==================== -->
+    <div id="modal-ios-guide" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div class="modal-title">添加到 iPhone 主屏幕</div>
+                <button class="icon-btn" onclick="closeModal('modal-ios-guide')">✕</button>
+            </div>
+            <div style="font-size:14px;line-height:1.7;color:var(--text-secondary);">
+                <p style="margin-bottom:12px;color:var(--text-primary);font-weight:600;">只需 3 步，即可像原生 App 一样全屏运行：</p>
+                <div class="card" style="background:var(--bg-card-elevated);padding:14px;margin-bottom:10px;">
+                    <strong style="color:var(--accent-green);">第 1 步：</strong> 在 iPhone 上使用自带的 <strong>Safari 浏览器</strong> 打开本页面。
+                </div>
+                <div class="card" style="background:var(--bg-card-elevated);padding:14px;margin-bottom:10px;">
+                    <strong style="color:var(--accent-green);">第 2 步：</strong> 点击底部工具栏正中间的 <strong>「分享」按钮</strong>（方框带向上箭头图标）。
+                </div>
+                <div class="card" style="background:var(--bg-card-elevated);padding:14px;margin-bottom:14px;">
+                    <strong style="color:var(--accent-green);">第 3 步：</strong> 向上滑动菜单，点击 <strong>「添加到主屏幕」</strong>，然后点击右上角「添加」即可。
+                </div>
+                <p style="font-size:12px;">提示：所有数据保存在手机本地 Safari 存储中，建议定期在设置中导出 JSON 备份。</p>
+            </div>
+            <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="closeModal('modal-ios-guide')">我知道了</button>
+        </div>
+    </div>
+
+    <!-- ==================== 弹窗 4: 导入数据 ==================== -->
+    <div id="modal-import" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div class="modal-title">导入恢复数据</div>
+                <button class="icon-btn" onclick="closeModal('modal-import')">✕</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">选择备份文件 (.json)</label>
+                <input type="file" id="import-file-input" accept=".json" class="field-input" onchange="handleImportFile(event)">
+            </div>
+            <div class="form-group">
+                <label class="form-label">或直接粘贴备份 JSON 文本</label>
+                <textarea id="import-json-text" rows="5" class="field-input" placeholder='{"theme":"dark","templates":[...],"records":{...}}'></textarea>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="importDataFromText()">确认导入并覆盖</button>
+        </div>
+    </div>
+
+    <!-- ==================== 弹窗 5: 通用确认框 (替代 confirm) ==================== -->
+    <div id="modal-confirm" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div id="confirm-title" class="modal-title">确认操作</div>
+                <button class="icon-btn" onclick="closeModal('modal-confirm')">✕</button>
+            </div>
+            <p id="confirm-msg" style="font-size:15px;color:var(--text-secondary);line-height:1.5;margin-bottom:20px;"></p>
+            <div style="display:flex;gap:10px;">
+                <button class="btn btn-secondary" style="flex:1;" onclick="closeModal('modal-confirm')">取消</button>
+                <button id="confirm-ok-btn" class="btn btn-danger" style="flex:1;">确认</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ==================== 内联 SVG 图标库 (零外部依赖) ==================== */
+const ICONS = {
+    today: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>',
+    history: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    stats: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+    settings: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+    check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    flame: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.5 3.5-2 5.5-2 8.5 0 1.7 1.3 3 3 3s3-1.3 3-3c0-1-.4-2-1-2.8 2.4 1.3 4 3.8 4 6.8 0 4.1-3.1 7.5-7 7.5s-7-3.4-7-7.5c0-4.2 3.2-8.2 7-12.5z"/></svg>',
+    week: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    run: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="4" r="2"/><path d="M10 17l-2 4"/><path d="M14 14l3 7"/><path d="M7 11l4-2 3 3 4-1"/><path d="M9 13l-3 4"/></svg>',
+    muscle: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h12"/><path d="M4 14h2v4H4z"/><path d="M18 14h2v4h-2z"/><path d="M8 10h8v8H8z"/><path d="M10 6h4v4h-4z"/></svg>',
+    back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M8 7v10a4 4 0 0 0 8 0V7"/><line x1="12" y1="7" x2="12" y2="17"/></svg>',
+    stretch: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M4 11h16"/><path d="M12 7v7"/><path d="M12 14l-4 6"/><path d="M12 14l4 6"/></svg>',
+    heart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+    bolt: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+};
+
+const TASK_ICON_KEYS = ['run', 'muscle', 'back', 'stretch', 'heart', 'bolt'];
+const STORAGE_KEY = 'apple_fitness_pwa_v1';
+
+/* ==================== 默认数据与状态 ==================== */
+function getDefaultTemplates() {
+    return [
+        {
+            id: 'tpl_incline',
+            name: '爬坡有氧',
+            icon: 'run',
+            type: 'timer',
+            target: 40,
+            stages: [
+                { name: '热身', mins: 5 },
+                { name: '坡度快走', mins: 30 },
+                { name: '冷身', mins: 5 }
+            ]
+        },
+        {
+            id: 'tpl_pushup',
+            name: '俯卧撑',
+            icon: 'muscle',
+            type: 'counter',
+            target: 100
+        },
+        {
+            id: 'tpl_back',
+            name: '自重练背',
+            icon: 'back',
+            type: 'sets',
+            target: 4
+        },
+        {
+            id: 'tpl_stretch',
+            name: '拉伸放松',
+            icon: 'stretch',
+            type: 'checkbox',
+            target: 1
+        }
+    ];
+}
+
+let appState = {
+    theme: 'dark',
+    templates: getDefaultTemplates(),
+    records: {}
+};
+
+let currentCalDate = new Date();
+let selectedHistoryDate = getDateStr(new Date());
+let selectedIconKey = 'run';
+let confirmCallback = null;
+
+// 计时器运行时状态
+let timerState = {
+    taskId: null,
+    stages: [],
+    stageIndex: 0,
+    remainingSec: 0,
+    totalStageSec: 1,
+    intervalId: null,
+    running: false
+};
+
+/* ==================== 日期工具函数 ==================== */
+function getDateStr(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+function parseDateStr(str) {
+    const [y, m, d] = str.split('-').map(Number);
+    return new Date(y, m - 1, d);
+}
+
+function getTodayStr() {
+    return getDateStr(new Date());
+}
+
+function formatChineseDate(date) {
+    const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+    return `${days[date.getDay()]} · ${date.getMonth() + 1}月${date.getDate()}日`;
+}
+
+/* ==================== 存储与数据同步 ==================== */
+function loadState() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+                appState.theme = parsed.theme || 'dark';
+                appState.templates = Array.isArray(parsed.templates) ? parsed.templates : getDefaultTemplates();
+                appState.records = parsed.records || {};
+            }
+        }
+    } catch (e) {
+        console.error('读取数据失败:', e);
+    }
+    applyTheme();
+    ensureTodayRecord();
+}
+
+function saveState() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    } catch (e) {
+        showToast('本地存储空间不足');
+    }
+}
+
+// 确保今日记录与常驻模板保持同步（保留已有进度）
+function ensureTodayRecord() {
+    const today = getTodayStr();
+    if (!appState.records[today]) {
+        appState.records[today] = {
+            tasks: appState.templates.map(t => createTaskInstance(t, false)),
+            weight: '',
+            note: ''
+        };
+    } else {
+        const rec = appState.records[today];
+        const existingMap = new Map(rec.tasks.map(t => [t.id, t]));
+        const synced = [];
+        // 同步常驻模板
+        appState.templates.forEach(tpl => {
+            if (existingMap.has(tpl.id)) {
+                const prev = existingMap.get(tpl.id);
+                synced.push({
+                    ...prev,
+                    name: tpl.name,
+                    icon: tpl.icon,
+                    type: tpl.type,
+                    target: tpl.target,
+                    stages: tpl.stages || prev.stages
+                });
+            } else {
+                synced.push(createTaskInstance(tpl, false));
+            }
+        });
+        // 保留今日临时添加的任务
+        rec.tasks.forEach(t => {
+            if (t.todayOnly) synced.push(t);
+        });
+        rec.tasks = synced;
+    }
+    saveState();
+}
+
+function createTaskInstance(tpl, todayOnly) {
+    return {
+        id: tpl.id,
+        name: tpl.name,
+        icon: tpl.icon || 'bolt',
+        type: tpl.type,
+        target: Number(tpl.target) || 1,
+        stages: tpl.stages || null,
+        value: 0,
+        completed: false,
+        todayOnly: !!todayOnly
+    };
+}
+
+function isTaskCompleted(task) {
+    if (task.type === 'checkbox' || task.type === 'timer') return !!task.completed;
+    return (Number(task.value) || 0) >= (Number(task.target) || 1);
+}
+
+function getDayCompletionRate(dateStr) {
+    const rec = appState.records[dateStr];
+    if (!rec || !rec.tasks || rec.tasks.length === 0) return 0;
+    const done = rec.tasks.filter(isTaskCompleted).length;
+    return Math.round((done / rec.tasks.length) * 100);
+}
+
+/* ==================== 主题与导航 ==================== */
+function applyTheme() {
+    document.documentElement.setAttribute('data-theme', appState.theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', appState.theme === 'dark' ? '#000000' : '#F2F2F7');
+    const sw = document.getElementById('theme-switch');
+    if (sw) sw.classList.toggle('on', appState.theme === 'dark');
+}
+
+function toggleTheme() {
+    appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+    saveState();
+}
+
+function switchTab(tabName) {
+    document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
+    document.getElementById(`tab-${tabName}`).classList.add('active');
+    document.querySelector(`.tab-item[data-tab="${tabName}"]`).classList.add('active');
+
+    if (tabName === 'today') renderToday();
+    if (tabName === 'history') renderHistory();
+    if (tabName === 'stats') renderStats();
+    if (tabName === 'settings') renderSettings();
+}
+
+/* ==================== TAB 1: 今日打卡渲染与交互 ==================== */
+function renderToday() {
+    ensureTodayRecord();
+    const today = getTodayStr();
+    const rec = appState.records[today];
+
+    document.getElementById('today-date-label').textContent = formatChineseDate(new Date());
+
+    // 计算进度环
+    const total = rec.tasks.length;
+    const doneCount = rec.tasks.filter(isTaskCompleted).length;
+    const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+    const circumference = 2 * Math.PI * 46;
+    const offset = circumference * (1 - pct / 100);
+    document.getElementById('today-ring').style.strokeDashoffset = offset;
+    document.getElementById('today-percent').textContent = `${pct}%`;
+    document.getElementById('today-task-count').textContent = `${doneCount}/${total} 已完成`;
+
+    // 连续打卡 & 本周已练
+    const stats = calculateCoreStats();
+    document.getElementById('stat-streak').textContent = stats.currentStreak;
+    document.getElementById('stat-week').textContent = stats.weekTrainedDays;
+
+    // 渲染任务列表
+    const listEl = document.getElementById('today-task-list');
+    if (rec.tasks.length === 0) {
+        listEl.innerHTML = '<div class="card" style="text-align:center;color:var(--text-secondary);padding:28px;">暂无训练项目，点击右上角「添加训练」开始吧</div>';
+    } else {
+        listEl.innerHTML = rec.tasks.map(task => renderTaskCard(task)).join('');
+    }
+
+    // 渲染轻量记录
+    document.getElementById('input-weight').value = rec.weight || '';
+    document.getElementById('input-note').value = rec.note || '';
+}
+
+function renderTaskCard(task) {
+    const done = isTaskCompleted(task);
+    const iconSvg = ICONS[task.icon] || ICONS.bolt;
+    let metaText = '';
+    let controlsHtml = '';
+
+    if (task.type === 'timer') {
+        metaText = done ? `已完成 · ${task.target} 分钟` : `目标 ${task.target} 分钟 · 点击开启计时`;
+        controlsHtml = `
+            <div class="task-controls" style="display:flex;gap:8px;">
+                <button class="btn btn-secondary btn-sm" style="flex:1;color:var(--accent-cyan);" onclick="openTimerModal('${task.id}')">打开计时器</button>
+                <button class="btn btn-secondary btn-sm" onclick="toggleTaskComplete('${task.id}')">${done ? '取消完成' : '直接打卡'}</button>
+            </div>
+        `;
+    } else if (task.type === 'counter') {
+        const val = Number(task.value) || 0;
+        const pct = Math.min(100, Math.round((val / task.target) * 100));
+        metaText = `进度 ${val} / ${task.target} 次 (${pct}%)`;
+        controlsHtml = `
+            <div class="task-controls">
+                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+                <div class="counter-actions">
+                    <button class="btn btn-secondary btn-sm" onclick="addCounter('${task.id}', 20)">+20</button>
+                    <button class="btn btn-secondary btn-sm" onclick="addCounter('${task.id}', 25)">+25</button>
+                    <button class="btn btn-secondary btn-sm" style="color:var(--text-secondary);" onclick="resetCounter('${task.id}')">重置</button>
+                </div>
+            </div>
+        `;
+    } else if (task.type === 'sets') {
+        const val = Number(task.value) || 0;
+        metaText = `已完成 ${val} / ${task.target} 组`;
+        let dots = '';
+        for (let i = 1; i <= task.target; i++) {
+            const lit = i <= val ? 'lit' : '';
+            dots += `<button class="set-dot ${lit}" onclick="toggleSetDot('${task.id}', ${i})">${i}</button>`;
+        }
+        controlsHtml = `<div class="task-controls"><div class="sets-row">${dots}</div></div>`;
+    } else {
+        metaText = done ? '已完成今日放松' : '点击右侧圆圈打卡';
+    }
+
+    const badge = task.todayOnly ? '<span class="task-badge">今日</span>' : '';
+
+    return `
+        <div class="task-card ${done ? 'completed' : ''}">
+            <div class="task-top">
+                <div class="task-icon-box">${iconSvg}</div>
+                <div class="task-info">
+                    <div class="task-name">${escapeHtml(task.name)} ${badge}</div>
+                    <div class="task-meta">${metaText}</div>
+                </div>
+                <button class="check-circle ${done ? 'checked' : ''}" onclick="toggleTaskComplete('${task.id}')" aria-label="打卡">
+                    ${ICONS.check}
+                </button>
+            </div>
+            ${controlsHtml}
+        </div>
+    `;
+}
+
+function getTodayTask(id) {
+    const rec = appState.records[getTodayStr()];
+    return rec ? rec.tasks.find(t => t.id === id) : null;
+}
+
+function toggleTaskComplete(id) {
+    const task = getTodayTask(id);
+    if (!task) return;
+    if (task.type === 'checkbox' || task.type === 'timer') {
+        task.completed = !task.completed;
+    } else {
+        task.value = isTaskCompleted(task) ? 0 : task.target;
+    }
+    saveState();
+    renderToday();
+    if (isTaskCompleted(task)) showToast(`已完成「${task.name}」`);
+}
+
+function addCounter(id, delta) {
+    const task = getTodayTask(id);
+    if (!task) return;
+    task.value = (Number(task.value) || 0) + delta;
+    saveState();
+    renderToday();
+    if (task.value >= task.target) showToast(`目标达成！「${task.name}」已完成`);
+}
+
+function resetCounter(id) {
+    const task = getTodayTask(id);
+    if (!task) return;
+    task.value = 0;
+    saveState();
+    renderToday();
+}
+
+function toggleSetDot(id, setNum) {
+    const task = getTodayTask(id);
+    if (!task) return;
+    task.value = (task.value === setNum) ? setNum - 1 : setNum;
+    saveState();
+    renderToday();
+    if (task.value >= task.target) showToast(`全部 ${task.target} 组已完成！`);
+}
+
+function saveTodayLog() {
+    const rec = appState.records[getTodayStr()];
+    if (!rec) return;
+    rec.weight = document.getElementById('input-weight').value.trim();
+    rec.note = document.getElementById('input-note').value.trim();
+    saveState();
+}
+
+/* ==================== 三段式计时器弹窗 ==================== */
+function openTimerModal(taskId) {
+    const task = getTodayTask(taskId);
+    if (!task) return;
+    stopTimerInterval();
+
+    timerState.taskId = taskId;
+    timerState.stages = (task.stages && task.stages.length > 0)
+        ? task.stages
+        : [{ name: '专注训练', mins: task.target || 30 }];
+    timerState.stageIndex = 0;
+    loadTimerStage(0);
+
+    document.getElementById('timer-modal-title').textContent = task.name;
+    document.getElementById('timer-total-hint').textContent = `总计 ${task.target} 分钟`;
+    openModal('modal-timer');
+}
+
+function loadTimerStage(idx) {
+    stopTimerInterval();
+    timerState.stageIndex = idx;
+    const st = timerState.stages[idx];
+    timerState.totalStageSec = Math.max(1, st.mins * 60);
+    timerState.remainingSec = timerState.totalStageSec;
+    updateTimerUI();
+}
+
+function updateTimerUI() {
+    const st = timerState.stages[timerState.stageIndex];
+    const mins = String(Math.floor(timerState.remainingSec / 60)).padStart(2, '0');
+    const secs = String(timerState.remainingSec % 60).padStart(2, '0');
+
+    document.getElementById('timer-stage-name').textContent = `阶段 ${timerState.stageIndex + 1}/${timerState.stages.length} · ${st.name}`;
+    document.getElementById('timer-countdown').textContent = `${mins}:${secs}`;
+    document.getElementById('btn-timer-toggle').textContent = timerState.running ? '暂停计时' : '开始计时';
+
+    const circ = 2 * Math.PI * 92;
+    const progress = timerState.remainingSec / timerState.totalStageSec;
+    document.getElementById('timer-ring').style.strokeDashoffset = circ * (1 - progress);
+
+    const stagesEl = document.getElementById('timer-stages');
+    stagesEl.style.gridTemplateColumns = `repeat(${timerState.stages.length}, 1fr)`;
+    stagesEl.innerHTML = timerState.stages.map((s, i) => `
+        <div class="stage-pill ${i === timerState.stageIndex ? 'active' : ''}" onclick="loadTimerStage(${i})">
+            <strong>${escapeHtml(s.name)}</strong>
+            <span>${s.mins} 分钟</span>
+        </div>
+    `).join('');
+}
+
+function toggleTimer() {
+    if (timerState.running) {
+        stopTimerInterval();
+        updateTimerUI();
+    } else {
+        timerState.running = true;
+        updateTimerUI();
+        timerState.intervalId = setInterval(() => {
+            if (timerState.remainingSec > 0) {
+                timerState.remainingSec--;
+                updateTimerUI();
+            } else {
+                if (timerState.stageIndex < timerState.stages.length - 1) {
+                    loadTimerStage(timerState.stageIndex + 1);
+                    toggleTimer();
+                    showToast(`进入下一阶段：${timerState.stages[timerState.stageIndex].name}`);
+                } else {
+                    stopTimerInterval();
+                    finishTimerTask();
+                }
+            }
+        }, 1000);
+    }
+}
+
+function resetTimer() {
+    loadTimerStage(timerState.stageIndex);
+}
+
+function stopTimerInterval() {
+    if (timerState.intervalId) clearInterval(timerState.intervalId);
+    timerState.intervalId = null;
+    timerState.running = false;
+}
+
+function closeTimerModal() {
+    stopTimerInterval();
+    closeModal('modal-timer');
+}
+
+function finishTimerTask() {
+    stopTimerInterval();
+    const task = getTodayTask(timerState.taskId);
+    if (task) {
+        task.completed = true;
+        saveState();
+        renderToday();
+        showToast(`太棒了！「${task.name}」已打卡`);
+    }
+    closeModal('modal-timer');
+}
+
+/* ==================== TAB 2: 打卡记录 (热力图 + 月历 + 补卡) ==================== */
+function renderHistory() {
+    renderHeatmap();
+    renderCalendar();
+    renderDayDetail(selectedHistoryDate);
+}
+
+function renderHeatmap() {
+    const grid = document.getElementById('heatmap-grid');
+    const today = new Date();
+    const cells = [];
+    // 近 84 天 (12周)
+    for (let i = 83; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const ds = getDateStr(d);
+        const pct = getDayCompletionRate(ds);
+        let lvl = '';
+        if (pct > 0 && pct < 35) lvl = 'l1';
+        else if (pct >= 35 && pct < 70) lvl = 'l2';
+        else if (pct >= 70 && pct < 100) lvl = 'l3';
+        else if (pct >= 100) lvl = 'l4';
+        cells.push(`<div class="heat-cell ${lvl}" title="${ds}: ${pct}%" onclick="selectHistoryDate('${ds}')"></div>`);
+    }
+    grid.innerHTML = cells.join('');
+}
+
+function renderCalendar() {
+    const year = currentCalDate.getFullYear();
+    const month = currentCalDate.getMonth();
+    document.getElementById('cal-month-label').textContent = `${year}年 ${month + 1}月`;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const todayStr = getTodayStr();
+
+    let html = '';
+    for (let i = 0; i < firstDay; i++) {
+        html += '<div></div>';
+    }
+    for (let day = 1; day <= daysInMonth; day++) {
+        const ds = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const pct = getDayCompletionRate(ds);
+        const isToday = ds === todayStr;
+        const isSelected = ds === selectedHistoryDate;
+        const isFuture = ds > todayStr;
+        const dotClass = pct >= 100 ? 'full' : (pct > 0 ? 'partial' : '');
+
+        html += `
+            <div class="cal-day ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''} ${isFuture ? 'future' : ''}" onclick="selectHistoryDate('${ds}')">
+                <span>${day}</span>
+                <span class="cal-dot ${dotClass}"></span>
+            </div>
+        `;
+    }
+    document.getElementById('cal-days').innerHTML = html;
+}
+
+function changeMonth(delta) {
+    currentCalDate.setMonth(currentCalDate.getMonth() + delta);
+    renderCalendar();
+}
+
+function selectHistoryDate(ds) {
+    selectedHistoryDate = ds;
+    renderCalendar();
+    renderDayDetail(ds);
+}
+
+function renderDayDetail(ds) {
+    const card = document.getElementById('day-detail-card');
+    const rec = appState.records[ds];
+    const pct = getDayCompletionRate(ds);
+    const isPast = ds < getTodayStr();
+
+    let bodyHtml = '';
+    if (!rec || !rec.tasks || rec.tasks.length === 0) {
+        bodyHtml = `<p style="color:var(--text-secondary);font-size:14px;margin:10px 0;">当天暂无训练记录。</p>`;
+    } else {
+        bodyHtml = rec.tasks.map(t => {
+            const done = isTaskCompleted(t);
+            return `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle);font-size:14px;">
+                    <span>${escapeHtml(t.name)}</span>
+                    <span style="color:${done ? 'var(--accent-green)' : 'var(--text-secondary)'};font-weight:600;">
+                        ${done ? '已完成' : '未完成'}
+                    </span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    const extraInfo = (rec && (rec.weight || rec.note)) ? `
+        <div style="margin-top:12px;padding:10px 12px;background:var(--bg-card-elevated);border-radius:12px;font-size:13px;color:var(--text-secondary);">
+            ${rec.weight ? `<div>体重：<strong style="color:var(--text-primary);">${escapeHtml(rec.weight)} kg</strong></div>` : ''}
+            ${rec.note ? `<div style="margin-top:4px;">备注：${escapeHtml(rec.note)}</div>` : ''}
+        </div>
+    ` : '';
+
+    const makeupBtn = (isPast && pct < 100) ? `
+        <button class="btn btn-primary btn-sm" onclick="makeupCheckIn('${ds}')">一键补卡</button>
+    ` : '';
+
+    card.innerHTML = `
+        <div class="card-header" style="margin-bottom:8px;">
+            <div class="card-title">${ds} <span style="font-size:13px;color:var(--accent-green);">${pct}%</span></div>
+            ${makeupBtn}
+        </div>
+        ${bodyHtml}
+        ${extraInfo}
+    `;
+}
+
+function makeupCheckIn(ds) {
+    if (!appState.records[ds]) {
+        appState.records[ds] = {
+            tasks: appState.templates.map(t => {
+                const inst = createTaskInstance(t, false);
+                inst.completed = true;
+                inst.value = inst.target;
+                return inst;
+            }),
+            weight: '',
+            note: '已完成补卡'
+        };
+    } else {
+        appState.records[ds].tasks.forEach(t => {
+            t.completed = true;
+            t.value = t.target;
+        });
+    }
+    saveState();
+    renderHistory();
+    showToast(`${ds} 补卡成功！`);
+}
+
+/* ==================== TAB 3: 数据统计与原生 SVG 图表 ==================== */
+function calculateCoreStats() {
+    const dates = Object.keys(appState.records).sort();
+    let totalDays = 0;
+    let totalTasks = 0;
+    const activeDates = new Set();
+
+    dates.forEach(ds => {
+        const rec = appState.records[ds];
+        if (!rec || !rec.tasks) return;
+        const done = rec.tasks.filter(isTaskCompleted).length;
+        totalTasks += done;
+        if (done > 0) {
+            totalDays++;
+            activeDates.add(ds);
+        }
+    });
+
+    // 计算当前连击
+    let currentStreak = 0;
+    const d = new Date();
+    if (!activeDates.has(getDateStr(d))) {
+        d.setDate(d.getDate() - 1);
+    }
+    while (activeDates.has(getDateStr(d))) {
+        currentStreak++;
+        d.setDate(d.getDate() - 1);
+    }
+
+    // 计算历史最长连击
+    let bestStreak = 0;
+    let run = 0;
+    const sortedActive = Array.from(activeDates).sort();
+    for (let i = 0; i < sortedActive.length; i++) {
+        if (i === 0) {
+            run = 1;
+        } else {
+            const diff = (parseDateStr(sortedActive[i]) - parseDateStr(sortedActive[i - 1])) / 86400000;
+            run = (Math.round(diff) === 1) ? run + 1 : 1;
+        }
+        if (run > bestStreak) bestStreak = run;
+    }
+
+    // 本周已练天数 (周一至周日)
+    const now = new Date();
+    const dayOfWeek = now.getDay() || 7;
+    let weekTrainedDays = 0;
+    for (let i = 0; i < dayOfWeek; i++) {
+        const wd = new Date(now);
+        wd.setDate(now.getDate() - i);
+        if (activeDates.has(getDateStr(wd))) weekTrainedDays++;
+    }
+
+    // 本月完成率
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const daysSoFar = now.getDate();
+    let monthSum = 0;
+    for (let day = 1; day <= daysSoFar; day++) {
+        const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        monthSum += getDayCompletionRate(ds);
+    }
+    const monthRate = daysSoFar > 0 ? Math.round(monthSum / daysSoFar) : 0;
+
+    return { totalDays, bestStreak, currentStreak, weekTrainedDays, monthRate, totalTasks };
+}
+
+function renderStats() {
+    const s = calculateCoreStats();
+    document.getElementById('m-total-days').textContent = s.totalDays;
+    document.getElementById('m-best-streak').textContent = s.bestStreak;
+    document.getElementById('m-month-rate').textContent = s.monthRate;
+    document.getElementById('m-total-tasks').textContent = s.totalTasks;
+
+    render7DayBarChart();
+    renderWeightLineChart();
+}
+
+function render7DayBarChart() {
+    const container = document.getElementById('chart-7days');
+    const today = new Date();
+    const data = [];
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const ds = getDateStr(d);
+        data.push({ label: `${d.getMonth() + 1}/${d.getDate()}`, val: getDayCompletionRate(ds) });
+    }
+
+    const w = 340, h = 160, padB = 26, padT = 20, maxH = h - padB - padT;
+    const barW = 24;
+    const gap = (w - barW * 7) / 8;
+
+    let barsSvg = '';
+    data.forEach((item, idx) => {
+        const x = gap + idx * (barW + gap);
+        const barH = Math.max(4, (item.val / 100) * maxH);
+        const y = h - padB - barH;
+        const fill = item.val > 0 ? 'var(--accent-green)' : 'var(--bg-card-elevated)';
+        barsSvg += `
+            <rect x="${x}" y="${padT}" width="${barW}" height="${maxH}" rx="8" fill="var(--bg-card-elevated)" opacity="0.5"></rect>
+            <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="8" fill="${fill}"></rect>
+            <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" fill="var(--text-secondary)" font-size="10" font-weight="700">${item.val}%</text>
+            <text x="${x + barW / 2}" y="${h - 6}" text-anchor="middle" fill="var(--text-secondary)" font-size="10">${item.label}</text>
+        `;
+    });
+
+    container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">${barsSvg}</svg>`;
+}
+
+function renderWeightLineChart() {
+    const container = document.getElementById('chart-weight');
+    const badge = document.getElementById('weight-latest-badge');
+    const points = Object.keys(appState.records)
+        .sort()
+        .map(ds => ({ ds, val: parseFloat(appState.records[ds].weight) }))
+        .filter(p => !isNaN(p.val) && p.val > 0)
+        .slice(-14);
+
+    if (points.length === 0) {
+        badge.textContent = '暂无记录';
+        container.innerHTML = '<div class="chart-empty">在「今日打卡」底部输入体重后，这里会自动生成趋势折线图</div>';
+        return;
+    }
+
+    badge.textContent = `最新 ${points[points.length - 1].val} kg`;
+
+    if (points.length === 1) {
+        container.innerHTML = `<div class="chart-empty">已记录 1 次体重 (${points[0].val} kg)，再记录几天即可绘制趋势线</div>`;
+        return;
+    }
+
+    const w = 340, h = 150, padX = 24, padY = 24;
+    const vals = points.map(p => p.val);
+    const minV = Math.min(...vals) - 0.5;
+    const maxV = Math.max(...vals) + 0.5;
+    const range = maxV - minV || 1;
+
+    const coords = points.map((p, i) => {
+        const x = padX + (i / (points.length - 1)) * (w - padX * 2);
+        const y = h - padY - ((p.val - minV) / range) * (h - padY * 2);
+        return { x, y, ...p };
+    });
+
+    const pathD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+    const dotsSvg = coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="4" fill="var(--accent-cyan)" stroke="var(--bg-card)" stroke-width="2"></circle>`).join('');
+
+    container.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
+            <path d="${pathD}" fill="none" stroke="var(--accent-cyan)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+            ${dotsSvg}
+            <text x="${padX}" y="${h - 4}" fill="var(--text-secondary)" font-size="10">${points[0].ds.slice(5)}</text>
+            <text x="${w - padX}" y="${h - 4}" text-anchor="end" fill="var(--text-secondary)" font-size="10">${points[points.length - 1].ds.slice(5)}</text>
+        </svg>
+    `;
+}
+
+/* ==================== TAB 4: 设置与训练计划管理 ==================== */
+function renderSettings() {
+    const list = document.getElementById('settings-template-list');
+    if (appState.templates.length === 0) {
+        list.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-secondary);font-size:14px;">暂无常驻训练项目</div>';
+        return;
+    }
+    const typeNames = { checkbox: '勾选型', counter: '计数型', sets: '组数型', timer: '计时型' };
+    list.innerHTML = appState.templates.map(tpl => `
+        <div class="setting-row">
+            <div class="setting-info">
+                <div class="task-icon-box" style="width:36px;height:36px;border-radius:10px;">${ICONS[tpl.icon] || ICONS.bolt}</div>
+                <div>
+                    <div class="setting-title">${escapeHtml(tpl.name)}</div>
+                    <div class="setting-desc">${typeNames[tpl.type]} · 目标 ${tpl.target}</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:6px;">
+                <button class="btn btn-secondary btn-sm" onclick="openTaskModal('${tpl.id}', false)">编辑</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteTemplate('${tpl.id}')">删除</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openTaskModal(tplId, fromTodayTab) {
+    const isEdit = !!tplId;
+    document.getElementById('task-modal-title').textContent = isEdit ? '编辑训练项' : '添加训练项';
+    document.getElementById('edit-task-id').value = tplId || '';
+    document.getElementById('form-scope-wrap').style.display = (!isEdit && fromTodayTab) ? 'block' : 'none';
+
+    if (isEdit) {
+        const tpl = appState.templates.find(t => t.id === tplId);
+        if (!tpl) return;
+        document.getElementById('form-task-name').value = tpl.name;
+        document.getElementById('form-task-type').value = tpl.type;
+        document.getElementById('form-task-target').value = tpl.target;
+        selectedIconKey = tpl.icon || 'bolt';
+    } else {
+        document.getElementById('form-task-name').value = '';
+        document.getElementById('form-task-type').value = 'checkbox';
+        document.getElementById('form-task-target').value = 30;
+        selectedIconKey = 'bolt';
+    }
+
+    renderIconPicker();
+    onTaskTypeChange();
+    openModal('modal-task');
+}
+
+function renderIconPicker() {
+    document.getElementById('form-icon-picker').innerHTML = TASK_ICON_KEYS.map(key => `
+        <div class="icon-opt ${selectedIconKey === key ? 'selected' : ''}" onclick="selectTaskIcon('${key}')">
+            ${ICONS[key]}
+        </div>
+    `).join('');
+}
+
+function selectTaskIcon(key) {
+    selectedIconKey = key;
+    renderIconPicker();
+}
+
+function onTaskTypeChange() {
+    const type = document.getElementById('form-task-type').value;
+    const wrap = document.getElementById('form-target-wrap');
+    const label = document.getElementById('form-target-label');
+    if (type === 'checkbox') {
+        wrap.style.display = 'none';
+    } else {
+        wrap.style.display = 'block';
+        if (type === 'counter') label.textContent = '目标次数';
+        if (type === 'sets') label.textContent = '目标组数 (建议 1-10 组)';
+        if (type === 'timer') label.textContent = '目标时长 (分钟)';
+    }
+}
+
+function saveTaskForm() {
+    const name = document.getElementById('form-task-name').value.trim();
+    if (!name) {
+        showToast('请输入训练名称');
+        return;
+    }
+    const id = document.getElementById('edit-task-id').value;
+    const type = document.getElementById('form-task-type').value;
+    const target = type === 'checkbox' ? 1 : Math.max(1, parseInt(document.getElementById('form-task-target').value, 10) || 1);
+    const scope = document.getElementById('form-task-scope').value;
+
+    if (id) {
+        const tpl = appState.templates.find(t => t.id === id);
+        if (tpl) {
+            tpl.name = name;
+            tpl.icon = selectedIconKey;
+            tpl.type = type;
+            tpl.target = target;
+        }
+    } else {
+        const newId = 'task_' + Date.now();
+        const newObj = { id: newId, name, icon: selectedIconKey, type, target };
+        if (document.getElementById('form-scope-wrap').style.display !== 'none' && scope === 'today') {
+            ensureTodayRecord();
+            appState.records[getTodayStr()].tasks.push(createTaskInstance(newObj, true));
+        } else {
+            appState.templates.push(newObj);
+        }
+    }
+
+    ensureTodayRecord();
+    saveState();
+    closeModal('modal-task');
+    renderToday();
+    renderSettings();
+    showToast('已保存训练项目');
+}
+
+function deleteTemplate(id) {
+    openConfirm('删除训练项', '删除后该训练将不再每日自动出现，历史打卡记录不受影响。', () => {
+        appState.templates = appState.templates.filter(t => t.id !== id);
+        ensureTodayRecord();
+        saveState();
+        renderSettings();
+        renderToday();
+        showToast('已删除训练项');
+    });
+}
+
+/* ==================== 数据导入导出与清空 ==================== */
+function exportData() {
+    const jsonStr = JSON.stringify(appState, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `fitness-backup-${getTodayStr()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('已导出 JSON 备份文件');
+}
+
+function handleImportFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        document.getElementById('import-json-text').value = e.target.result;
+    };
+    reader.readAsText(file);
+}
+
+function importDataFromText() {
+    const raw = document.getElementById('import-json-text').value.trim();
+    if (!raw) {
+        showToast('请先选择文件或粘贴 JSON');
+        return;
+    }
+    try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.templates || !parsed.records) throw new Error('格式不正确');
+        appState = {
+            theme: parsed.theme || 'dark',
+            templates: parsed.templates,
+            records: parsed.records
+        };
+        saveState();
+        applyTheme();
+        ensureTodayRecord();
+        closeModal('modal-import');
+        renderToday();
+        renderSettings();
+        showToast('数据恢复成功！');
+    } catch (e) {
+        showToast('JSON 格式无效，请检查备份内容');
+    }
+}
+
+function confirmClearData() {
+    openConfirm('清空所有数据', '此操作将永久删除所有本地打卡记录与体重数据，且无法恢复。确定继续吗？', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        appState = { theme: 'dark', templates: getDefaultTemplates(), records: {} };
+        applyTheme();
+        ensureTodayRecord();
+        renderToday();
+        renderSettings();
+        showToast('已重置为初始状态');
+    });
+}
+
+/* ==================== 弹窗、Toast 与安全转义 ==================== */
+function openModal(id) {
+    document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+}
+
+function openConfirm(title, msg, onOk) {
+    document.getElementById('confirm-title').textContent = title;
+    document.getElementById('confirm-msg').textContent = msg;
+    confirmCallback = onOk;
+    document.getElementById('confirm-ok-btn').onclick = () => {
+        closeModal('modal-confirm');
+        if (confirmCallback) confirmCallback();
+    };
+    openModal('modal-confirm');
+}
+
+let toastTimer = null;
+function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+}
+
+/* ==================== 初始化应用 ==================== */
+function initApp() {
+    // 注入固定 SVG 图标
+    document.getElementById('nav-icon-today').innerHTML = ICONS.today;
+    document.getElementById('nav-icon-history').innerHTML = ICONS.history;
+    document.getElementById('nav-icon-stats').innerHTML = ICONS.stats;
+    document.getElementById('nav-icon-settings').innerHTML = ICONS.settings;
+    document.getElementById('icon-plus-top').innerHTML = ICONS.plus;
+    document.getElementById('icon-flame-stat').innerHTML = ICONS.flame;
+    document.getElementById('icon-week-stat').innerHTML = ICONS.week;
+
+    // 点击遮罩层关闭弹窗
+    document.querySelectorAll('.modal-backdrop').forEach(el => {
+        el.addEventListener('click', e => {
+            if (e.target === el) {
+                if (el.id === 'modal-timer') closeTimerModal();
+                else el.classList.remove('open');
+            }
+        });
+    });
+
+    loadState();
+    renderToday();
+}
+
+window.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
